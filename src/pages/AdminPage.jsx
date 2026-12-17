@@ -44,6 +44,17 @@ export function AdminPage({ data, onSave }) {
     }
   };
 
+  const handleFileUpload = (file, onResult) => {
+    if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      setStatusMsg('File too large (max 1.5 MB for direct upload). Use a URL for larger files.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => onResult(reader.result);
+    reader.readAsDataURL(file);
+  };
+
   const updateHero = (field, value) => {
     setFormData((prev) => ({ ...prev, hero: { ...prev.hero, [field]: value } }));
   };
@@ -178,15 +189,28 @@ export function AdminPage({ data, onSave }) {
               </div>
               <div>
                 <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">
-                  Hero Portrait Image / Video URL
+                  Hero Portrait Image / Video (URL or Upload File)
                 </label>
-                <input
-                  type="url"
-                  placeholder="https://example.com/your-photo.jpg (or .mp4)"
-                  value={formData.hero?.mediaUrl || ''}
-                  onChange={(e) => updateHero('mediaUrl', e.target.value)}
-                  className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
-                />
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    placeholder="https://example.com/your-photo.jpg (or upload below)"
+                    value={formData.hero?.mediaUrl || ''}
+                    onChange={(e) => updateHero('mediaUrl', e.target.value)}
+                    className="flex-1 rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
+                  />
+                  <label className="inline-flex items-center justify-center rounded-xl border border-[#20D9E8]/40 bg-[#20D9E8]/10 px-4 py-2.5 text-xs font-semibold text-[#20D9E8] cursor-pointer hover:bg-[#20D9E8]/20 transition-colors shrink-0">
+                    <span>Upload Image</span>
+                    <input
+                      type="file"
+                      accept="image/*,video/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        handleFileUpload(e.target.files?.[0], (url) => updateHero('mediaUrl', url))
+                      }
+                    />
+                  </label>
+                </div>
               </div>
             </div>
           )}
@@ -443,15 +467,28 @@ export function AdminPage({ data, onSave }) {
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">
-                  Hero Portrait Image / Video URL
+                  Resume / Document (PDF/DOC Upload or URL)
                 </label>
-                <input
-                  type="url"
-                  placeholder="https://example.com/portrait.jpg or .mp4"
-                  value={formData.hero?.mediaUrl || ''}
-                  onChange={(e) => updateHero('mediaUrl', e.target.value)}
-                  className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
-                />
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    placeholder="https://example.com/resume.pdf (or upload)"
+                    value={formData.hero?.resumeUrl || ''}
+                    onChange={(e) => updateHero('resumeUrl', e.target.value)}
+                    className="flex-1 rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
+                  />
+                  <label className="inline-flex items-center justify-center rounded-xl border border-[#725CFF]/40 bg-[#725CFF]/10 px-4 py-2.5 text-xs font-semibold text-[#725CFF] cursor-pointer hover:bg-[#725CFF]/20 transition-colors shrink-0">
+                    <span>Upload Doc / PDF</span>
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      className="hidden"
+                      onChange={(e) =>
+                        handleFileUpload(e.target.files?.[0], (url) => updateHero('resumeUrl', url))
+                      }
+                    />
+                  </label>
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>

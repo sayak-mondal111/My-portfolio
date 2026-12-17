@@ -108,7 +108,8 @@ export function HeroSection({ data }) {
             </a>
 
             <a
-              href="#contact"
+              href={data?.resumeUrl || '#contact'}
+              download={data?.resumeUrl ? 'Sayak_Mondal_Resume.pdf' : undefined}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-400/20 bg-[#111827]/70 px-6 py-3.5 text-sm font-semibold text-[#F8FAFC] hover:border-[#6366F1]/50 hover:bg-[#111827] transition-all duration-300"
             >
               <Download className="w-4 h-4 text-[#06B6D4]" />
