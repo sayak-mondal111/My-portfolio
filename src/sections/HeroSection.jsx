@@ -185,24 +185,45 @@ export function HeroSection({ data }) {
             {/* Main Portrait Placeholder Card */}
             <div className="relative rounded-2xl border border-slate-400/20 bg-[#111827]/95 backdrop-blur-xl p-6 shadow-[0_24px_70px_rgba(0,0,0,0.6)]">
               <div className="aspect-[4/4.3] rounded-xl bg-gradient-to-br from-[#0D1220] via-[#131B2E] to-[#080B14] border border-slate-400/15 flex flex-col items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-grid-pattern opacity-45" />
-                <div
-                  aria-hidden="true"
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-[#6366F1]/15 blur-2xl"
-                />
-                <div className="relative z-10 flex flex-col items-center text-center px-6">
-                  <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[#6366F1]/35 via-[#A78BFA]/25 to-[#06B6D4]/35 border border-[#A78BFA]/50 flex items-center justify-center shadow-[0_0_40px_rgba(99,102,241,0.35)]">
-                    <span className="text-3xl font-extrabold tracking-wider text-[#F8FAFC]">
-                      SM
-                    </span>
-                  </div>
-                  <p className="mt-5 text-base font-bold text-[#F8FAFC] tracking-wide">
-                    Sayak Mondal
-                  </p>
-                  <p className="mt-1 text-xs font-mono text-[#06B6D4]">
-                    Digital Operations &amp; Project Coordination
-                  </p>
-                </div>
+                {data?.mediaUrl ? (
+                  /\.(mp4|webm|ogg)(\?.*)?$/i.test(data.mediaUrl) ? (
+                    <video
+                      src={data.mediaUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={data.mediaUrl}
+                      alt="Sayak Mondal"
+                      className="h-full w-full object-cover"
+                    />
+                  )
+                ) : (
+                  <>
+                    <div className="absolute inset-0 bg-grid-pattern opacity-45" />
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-[#6366F1]/15 blur-2xl"
+                    />
+                    <div className="relative z-10 flex flex-col items-center text-center px-6">
+                      <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[#6366F1]/35 via-[#A78BFA]/25 to-[#06B6D4]/35 border border-[#A78BFA]/50 flex items-center justify-center shadow-[0_0_40px_rgba(99,102,241,0.35)]">
+                        <span className="text-3xl font-extrabold tracking-wider text-[#F8FAFC]">
+                          SM
+                        </span>
+                      </div>
+                      <p className="mt-5 text-base font-bold text-[#F8FAFC] tracking-wide">
+                        Sayak Mondal
+                      </p>
+                      <p className="mt-1 text-xs font-mono text-[#06B6D4]">
+                        Digital Operations &amp; Project Coordination
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Workflow connection line */}

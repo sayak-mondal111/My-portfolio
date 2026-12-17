@@ -176,6 +176,18 @@ export function AdminPage({ data, onSave }) {
                   className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
                 />
               </div>
+              <div>
+                <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">
+                  Hero Portrait Image / Video URL
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://example.com/your-photo.jpg (or .mp4)"
+                  value={formData.hero?.mediaUrl || ''}
+                  onChange={(e) => updateHero('mediaUrl', e.target.value)}
+                  className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
+                />
+              </div>
             </div>
           )}
 
