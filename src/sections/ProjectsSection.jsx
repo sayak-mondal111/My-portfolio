@@ -102,28 +102,49 @@ export function ProjectsSection({ customProjects = [] }) {
                       className="group relative text-left focus:outline-none"
                     >
                       {/* 3D Book Cover */}
-                      <div className="relative aspect-[3/4.2] w-full rounded-r-xl rounded-l-sm border border-slate-400/25 bg-gradient-to-br from-[#121A2B] via-[#0D1322] to-[#080B16] p-4 sm:p-5 flex flex-col justify-between shadow-[10px_14px_28px_rgba(0,0,0,0.65)] overflow-hidden">
+                      <div className="relative aspect-[3/4.2] w-full rounded-r-xl rounded-l-sm border border-slate-400/30 bg-gradient-to-br from-[#162036] via-[#0E1525] to-[#080B16] p-4 sm:p-5 flex flex-col justify-between shadow-[12px_16px_32px_rgba(0,0,0,0.75)] overflow-hidden">
                         {/* Book Spine */}
                         <div
                           aria-hidden="true"
-                          className="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-[#725CFF]/60 via-[#725CFF]/25 to-transparent border-r border-white/10"
+                          className="absolute left-0 top-0 bottom-0 w-3.5 bg-gradient-to-r from-[#725CFF]/70 via-[#725CFF]/25 to-transparent border-r border-white/15"
+                        />
+                        {/* Paper Pages Right Edge */}
+                        <div
+                          aria-hidden="true"
+                          className="absolute right-0 top-1.5 bottom-1.5 w-1 bg-gradient-to-l from-slate-300/30 to-transparent"
                         />
                         {/* Subtle Cover Glow */}
                         <div
                           aria-hidden="true"
-                          className={`absolute inset-0 bg-gradient-to-br ${project.accentGradient} opacity-60 group-hover:opacity-100 transition-opacity`}
+                          className={`absolute inset-0 bg-gradient-to-br ${project.accentGradient} opacity-70 group-hover:opacity-100 transition-opacity`}
                         />
 
-                        <div className="relative z-10 pl-2">
+                        {/* Top Foil Header */}
+                        <div className="relative z-10 pl-2.5 border-b border-slate-400/15 pb-2.5">
                           <span className="text-[10px] font-mono uppercase tracking-widest text-[#20D9E8]">
                             VOL. {volNum}
                           </span>
-                          <h3 className="mt-2 text-sm sm:text-base font-bold text-[#F5F7FF] leading-snug line-clamp-3">
+                          <h3 className="mt-1 text-sm sm:text-base font-bold text-[#F5F7FF] leading-snug line-clamp-2">
                             {project.name}
                           </h3>
                         </div>
 
-                        <div className="relative z-10 pl-2 space-y-2">
+                        {/* Center Collector Emblem */}
+                        <div className="relative z-10 pl-2.5 flex items-center justify-center my-auto">
+                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-[#725CFF]/40 bg-[#080B16]/60 flex items-center justify-center shadow-[0_0_24px_rgba(114,92,255,0.2)] group-hover:border-[#20D9E8]/60 group-hover:scale-105 transition-all">
+                            <span className="text-sm sm:text-base font-mono font-bold tracking-wider text-[#F5F7FF]/90">
+                              {project.name
+                                .split(' ')
+                                .map((w) => w[0])
+                                .join('')
+                                .slice(0, 2)
+                                .toUpperCase()}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Bottom Foil Footer */}
+                        <div className="relative z-10 pl-2.5 space-y-2 border-t border-slate-400/15 pt-2.5">
                           <span className="inline-block rounded-md border border-slate-400/20 bg-[#080B16]/75 px-2 py-0.5 text-[10px] font-mono text-[#94A3B8]">
                             {project.industry}
                           </span>
