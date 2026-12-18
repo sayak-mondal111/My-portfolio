@@ -3,18 +3,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, CheckCircle2, Layers, BookOpen } from 'lucide-react';
 
 export function CaseStudyModal({ project, onClose }) {
-  const [page, setPage] = useState(0);
+  const [spread, setSpread] = useState(0); // 0 = Pages 1-2, 1 = Pages 3-4
   const [direction, setDirection] = useState(1);
 
   useEffect(() => {
-    setPage(0);
+    setSpread(0);
   }, [project]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') nextPage();
-      if (e.key === 'ArrowLeft') prevPage();
+      if (e.key === 'ArrowRight') nextSpread();
+      if (e.key === 'ArrowLeft') prevSpread();
     };
     if (project) {
       document.addEventListener('keydown', handleKeyDown);
@@ -28,26 +28,26 @@ export function CaseStudyModal({ project, onClose }) {
 
   if (!project) return null;
 
-  const totalPages = 4;
+  const totalSpreads = 2;
 
-  const nextPage = () => {
-    if (page < totalPages - 1) {
+  const nextSpread = () => {
+    if (spread < totalSpreads - 1) {
       setDirection(1);
-      setPage((p) => p + 1);
+      setSpread((s) => s + 1);
     }
   };
 
-  const prevPage = () => {
-    if (page > 0) {
+  const prevSpread = () => {
+    if (spread > 0) {
       setDirection(-1);
-      setPage((p) => p - 1);
+      setSpread((s) => s - 1);
     }
   };
 
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-labelledby="case-study-title"
@@ -57,158 +57,175 @@ export function CaseStudyModal({ project, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-[#080B16]/85 backdrop-blur-md"
+          className="fixed inset-0 bg-[#080B16]/90 backdrop-blur-md"
         />
 
+        {/* Open Two-Page Book Container */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 16 }}
-          transition={{ duration: 0.25 }}
-          style={{ perspective: 1400 }}
-          className="relative z-10 w-full max-w-2xl rounded-2xl border border-slate-400/20 bg-[#121A2B] p-6 sm:p-8 shadow-[0_28px_80px_rgba(0,0,0,0.75)]"
+          initial={{ opacity: 0, scale: 0.9, rotateX: 12 }}
+          animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+          exit={{ opacity: 0, scale: 0.9, rotateX: 12 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          style={{ perspective: 1800 }}
+          className="relative z-10 w-full max-w-4xl"
         >
-          {/* Book Header */}
-          <div className="flex items-start justify-between gap-4 border-b border-slate-400/15 pb-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#20D9E8]">
-                <BookOpen className="w-3.5 h-3.5" />
-                {project.industry} · Page {page + 1} of {totalPages}
-              </span>
-              <h3 id="case-study-title" className="mt-1.5 text-xl sm:text-2xl font-bold text-[#F5F7FF]">
-                {project.name}
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close case study"
-              className="rounded-xl border border-slate-400/15 bg-white/5 p-2 text-[#94A3B8] hover:text-[#F5F7FF] hover:bg-white/10 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          {/* Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close book"
+            className="absolute -top-3 -right-3 z-30 rounded-full border border-slate-400/25 bg-[#121A2B] p-2.5 text-[#94A3B8] hover:text-[#F5F7FF] shadow-xl transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
 
-          {/* Page-Turning Body */}
-          <div className="relative min-h-[250px] py-6 overflow-hidden">
+          {/* Book Cover Frame */}
+          <div className="rounded-2xl border-2 border-[#725CFF]/35 bg-[#0B101D] p-2 sm:p-3 shadow-[0_30px_90px_rgba(0,0,0,0.85)]">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
-                key={page}
+                key={spread}
                 custom={direction}
-                initial={{ opacity: 0, rotateY: direction > 0 ? 35 : -35, x: direction > 0 ? 40 : -40 }}
-                animate={{ opacity: 1, rotateY: 0, x: 0 }}
-                exit={{ opacity: 0, rotateY: direction > 0 ? -35 : 35, x: direction > 0 ? -40 : 40 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                initial={{
+                  opacity: 0,
+                  rotateY: direction > 0 ? 25 : -25,
+                }}
+                animate={{
+                  opacity: 1,
+                  rotateY: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  rotateY: direction > 0 ? -25 : 25,
+                }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformStyle: 'preserve-3d' }}
-                className="space-y-4"
+                className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden bg-[#121A2B] border border-slate-400/15 relative"
               >
-                {page === 0 && (
-                  <>
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#725CFF]">
-                      Page 01 · Project Overview &amp; Context
-                    </h4>
-                    <p className="text-sm sm:text-base text-[#F5F7FF]/90 leading-relaxed">
-                      {project.overview}
-                    </p>
-                    <p className="text-sm text-[#94A3B8] leading-relaxed">
-                      {project.caseStudy.context}
-                    </p>
-                  </>
-                )}
+                {/* Center Book Spine Shadow */}
+                <div
+                  aria-hidden="true"
+                  className="hidden md:block pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-gradient-to-r from-black/45 via-black/10 to-black/45 z-20"
+                />
 
-                {page === 1 && (
-                  <div className="rounded-xl border border-[#725CFF]/30 bg-[#080B16]/70 p-5">
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#725CFF]">
-                      Page 02 · My Contribution (Project Coordinator)
-                    </h4>
-                    <p className="mt-3 text-sm sm:text-base text-[#F5F7FF]/95 leading-relaxed">
-                      {project.contribution}
-                    </p>
-                  </div>
-                )}
-
-                {page === 2 && (
-                  <>
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#20D9E8]">
-                      Page 03 · Coordination Scope &amp; Deliverables
-                    </h4>
-                    <ul className="space-y-3 pt-1">
-                      {project.caseStudy.coordinationScope.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F5F7FF]/90">
-                          <CheckCircle2 className="w-4 h-4 text-[#20D9E8] shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-
-                {page === 3 && (
-                  <>
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#725CFF]">
-                      Page 04 · Execution Focus &amp; Tech Stack
-                    </h4>
-                    <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
-                      {project.caseStudy.executionFocus}
-                    </p>
-                    <div className="pt-2">
-                      <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#94A3B8] mb-3">
-                        <Layers className="w-3.5 h-3.5 text-[#20D9E8]" />
-                        <span>Technologies &amp; Platforms</span>
+                {/* LEFT PAGE */}
+                <div className="p-6 sm:p-8 md:pr-10 min-h-[340px] flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-400/15 bg-gradient-to-br from-[#121A2B] to-[#0E1525]">
+                  {spread === 0 ? (
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#20D9E8]">
+                        <BookOpen className="w-3.5 h-3.5" />
+                        {project.industry}
+                      </span>
+                      <h3 id="case-study-title" className="mt-2 text-2xl sm:text-3xl font-bold text-[#F5F7FF]">
+                        {project.name}
+                      </h3>
+                      <p className="mt-4 text-xs font-mono uppercase tracking-wider text-[#725CFF]">
+                        Overview &amp; Context
                       </p>
-                      <div className="flex flex-wrap gap-2">
-                        {project.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-lg border border-slate-400/15 bg-[#080B16] px-3 py-1.5 text-xs font-medium text-[#F5F7FF]"
-                          >
-                            {tech}
-                          </span>
+                      <p className="mt-2 text-sm text-[#F5F7FF]/90 leading-relaxed">
+                        {project.overview}
+                      </p>
+                      <p className="mt-3 text-sm text-[#94A3B8] leading-relaxed">
+                        {project.caseStudy.context}
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-xs font-mono uppercase tracking-wider text-[#20D9E8]">
+                        Coordination Scope &amp; Deliverables
+                      </p>
+                      <ul className="mt-4 space-y-3.5">
+                        {project.caseStudy.coordinationScope.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F5F7FF]/90 leading-relaxed">
+                            <CheckCircle2 className="w-4 h-4 text-[#20D9E8] shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
                         ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="mt-6 pt-3 border-t border-slate-400/10 flex items-center justify-between text-[11px] font-mono text-[#94A3B8]/70">
+                    <span>{project.name}</span>
+                    <span>Page {spread * 2 + 1}</span>
+                  </div>
+                </div>
+
+                {/* RIGHT PAGE */}
+                <div className="p-6 sm:p-8 md:pl-10 min-h-[340px] flex flex-col justify-between bg-gradient-to-bl from-[#121A2B] to-[#0E1525]">
+                  {spread === 0 ? (
+                    <div>
+                      <p className="text-xs font-mono uppercase tracking-wider text-[#725CFF]">
+                        My Contribution (Project Coordinator)
+                      </p>
+                      <div className="mt-4 rounded-xl border border-[#725CFF]/30 bg-[#080B16]/70 p-5">
+                        <p className="text-sm sm:text-base text-[#F5F7FF]/95 leading-relaxed">
+                          {project.contribution}
+                        </p>
+                      </div>
+                      <p className="mt-5 text-xs text-[#94A3B8]">
+                        Turn to the next page to view coordination deliverables and the technology stack.
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-xs font-mono uppercase tracking-wider text-[#725CFF]">
+                        Execution Focus
+                      </p>
+                      <p className="mt-3 text-sm sm:text-base text-[#94A3B8] leading-relaxed">
+                        {project.caseStudy.executionFocus}
+                      </p>
+
+                      <div className="mt-6">
+                        <p className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#94A3B8] mb-3">
+                          <Layers className="w-3.5 h-3.5 text-[#20D9E8]" />
+                          <span>Technologies &amp; Platforms</span>
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {project.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-lg border border-slate-400/15 bg-[#080B16] px-3 py-1.5 text-xs font-medium text-[#F5F7FF]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </>
-                )}
+                  )}
+
+                  <div className="mt-6 pt-3 border-t border-slate-400/10 flex items-center justify-between text-[11px] font-mono text-[#94A3B8]/70">
+                    <span>Sayak Mondal</span>
+                    <span>Page {spread * 2 + 2}</span>
+                  </div>
+                </div>
               </motion.div>
             </AnimatePresence>
-          </div>
 
-          {/* Book Page Controls */}
-          <div className="flex items-center justify-between border-t border-slate-400/15 pt-4">
-            <button
-              type="button"
-              onClick={prevPage}
-              disabled={page === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/15 bg-[#080B16] px-4 py-2 text-xs font-semibold text-[#F5F7FF] disabled:opacity-35 hover:border-[#725CFF]/50 transition-all"
-            >
-              <ChevronLeft className="w-4 h-4" /> Previous Page
-            </button>
+            {/* Page Turn Controls */}
+            <div className="mt-3 flex items-center justify-between px-2 py-1">
+              <button
+                type="button"
+                onClick={prevSpread}
+                disabled={spread === 0}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/15 bg-[#121A2B] px-4 py-2 text-xs font-semibold text-[#F5F7FF] disabled:opacity-35 hover:border-[#725CFF]/50 transition-all"
+              >
+                <ChevronLeft className="w-4 h-4" /> Flip Back
+              </button>
 
-            <div className="flex items-center gap-1.5">
-              {Array.from({ length: totalPages }).map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setDirection(idx > page ? 1 : -1);
-                    setPage(idx);
-                  }}
-                  aria-label={`Go to page ${idx + 1}`}
-                  className={`h-2 rounded-full transition-all ${
-                    idx === page ? 'w-6 bg-[#20D9E8]' : 'w-2 bg-slate-500/40'
-                  }`}
-                />
-              ))}
+              <span className="text-xs font-mono text-[#94A3B8]">
+                Spread {spread + 1} / {totalSpreads}
+              </span>
+
+              <button
+                type="button"
+                onClick={nextSpread}
+                disabled={spread === totalSpreads - 1}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#725CFF] to-[#20D9E8] px-4 py-2 text-xs font-semibold text-white disabled:opacity-35 transition-all"
+              >
+                Turn Page <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={nextPage}
-              disabled={page === totalPages - 1}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#725CFF] to-[#20D9E8] px-4 py-2 text-xs font-semibold text-white disabled:opacity-35 transition-all"
-            >
-              Next Page <ChevronRight className="w-4 h-4" />
-            </button>
           </div>
         </motion.div>
       </div>
