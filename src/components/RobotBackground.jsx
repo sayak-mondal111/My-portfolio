@@ -12,86 +12,55 @@ export function RobotBackground() {
     const height = window.innerHeight;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x080b16, 0.06);
-
-    const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
-    camera.position.set(0, 0, 10);
+    const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 100);
+    camera.position.set(0, 0, 8);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.35);
-    scene.add(ambient);
+    // 3D Rising Fire Embers & Glowing Sparks
+    const count = width < 768 ? 140 : 240;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const speeds = new Float32Array(count);
+    const phases = new Float32Array(count);
 
-    const violetLight = new THREE.PointLight(0x725cff, 10, 25);
-    violetLight.position.set(-5, 4, 6);
-    scene.add(violetLight);
-
-    const cyanLight = new THREE.PointLight(0x20d9e8, 10, 25);
-    cyanLight.position.set(5, -4, 6);
-    scene.add(cyanLight);
-
-    // Floating 3D Geometric Monoliths
-    const count = width < 768 ? 16 : 28;
-    const shapes = [];
-    const geometries = [
-      new THREE.OctahedronGeometry(0.55, 0),
-      new THREE.BoxGeometry(0.65, 0.65, 0.65),
-      new THREE.TetrahedronGeometry(0.55, 0),
-    ];
-
-    const solidMat = new THREE.MeshStandardMaterial({
-      color: 0x121a2b,
-      metalness: 0.85,
-      roughness: 0.2,
-      transparent: true,
-      opacity: 0.55,
-    });
-
-    const edgeMatViolet = new THREE.LineBasicMaterial({
-      color: 0x725cff,
-      transparent: true,
-      opacity: 0.4,
-    });
-    const edgeMatCyan = new THREE.LineBasicMaterial({
-      color: 0x20d9e8,
-      transparent: true,
-      opacity: 0.35,
-    });
+    const gold = new THREE.Color(0xfde047);
+    const orange = new THREE.Color(0xf97316);
+    const red = new THREE.Color(0xef4444);
 
     for (let i = 0; i < count; i++) {
-      const geo = geometries[i % geometries.length];
-      const group = new THREE.Group();
+      positions[i * 3] = (Math.random() - 0.5) * 18;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
 
-      const mesh = new THREE.Mesh(geo, solidMat);
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geo),
-        i % 2 === 0 ? edgeMatViolet : edgeMatCyan
-      );
-      group.add(mesh);
-      group.add(edges);
+      speeds[i] = Math.random() * 0.025 + 0.012;
+      phases[i] = Math.random() * Math.PI * 2;
 
-      group.position.set(
-        (Math.random() - 0.5) * 16,
-        (Math.random() - 0.5) * 10,
-        (Math.random() - 0.5) * 8 - 2
-      );
-
-      const scale = Math.random() * 0.8 + 0.45;
-      group.scale.set(scale, scale, scale);
-
-      group.userData = {
-        rx: (Math.random() - 0.5) * 0.008,
-        ry: (Math.random() - 0.5) * 0.01,
-        vy: Math.random() * 0.008 + 0.004,
-      };
-
-      scene.add(group);
-      shapes.push(group);
+      const r = Math.random();
+      const c = r < 0.25 ? gold : r < 0.7 ? orange : red;
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
     }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: 0.09,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const embers = new THREE.Points(geometry, material);
+    scene.add(embers);
 
     const mouse = { x: 0, y: 0 };
     const onMouseMove = (e) => {
@@ -109,19 +78,32 @@ export function RobotBackground() {
     };
     window.addEventListener('resize', onResize, { passive: true });
 
+    const clock = new THREE.Clock();
     let animationFrameId;
-    const animate = () => {
-      for (const s of shapes) {
-        s.rotation.x += s.userData.rx;
-        s.rotation.y += s.userData.ry;
-        s.position.y += s.userData.vy;
-        if (s.position.y > 6.5) {
-          s.position.y = -6.5;
-        }
-      }
 
-      camera.position.x += (mouse.x * 1.1 - camera.position.x) * 0.035;
-      camera.position.y += (mouse.y * 0.7 - camera.position.y) * 0.035;
+    const animate = () => {
+      const t = clock.getElapsedTime();
+      const pos = geometry.attributes.position;
+
+      for (let i = 0; i < count; i++) {
+        let x = pos.getX(i);
+        let y = pos.getY(i);
+
+        y += speeds[i];
+        x += Math.sin(t * 1.5 + phases[i]) * 0.008;
+
+        if (y > 6.5) {
+          y = -6.5;
+          x = (Math.random() - 0.5) * 18;
+        }
+
+        pos.setX(i, x);
+        pos.setY(i, y);
+      }
+      pos.needsUpdate = true;
+
+      camera.position.x += (mouse.x * 0.8 - camera.position.x) * 0.035;
+      camera.position.y += (mouse.y * 0.45 - camera.position.y) * 0.035;
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
@@ -134,10 +116,8 @@ export function RobotBackground() {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
-      geometries.forEach((g) => g.dispose());
-      solidMat.dispose();
-      edgeMatViolet.dispose();
-      edgeMatCyan.dispose();
+      geometry.dispose();
+      material.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
@@ -149,7 +129,7 @@ export function RobotBackground() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-85"
+      className="pointer-events-none fixed inset-0 z-0 opacity-90"
     />
   );
 }
