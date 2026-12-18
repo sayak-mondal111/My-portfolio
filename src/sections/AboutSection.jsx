@@ -44,14 +44,22 @@ export function AboutSection({ data }) {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="space-y-4 text-[#94A3B8] text-base leading-relaxed"
             >
-              <p>
-                {data?.paragraph1 ||
-                  'As a Project Coordinator at Digital Piloto, I sit at the intersection of client expectations, creative execution, and technical implementation.'}
-              </p>
-              <p>
-                {data?.paragraph2 ||
-                  'Great digital work rarely fails because of a lack of talent—it stalls when communication breaks down or scope becomes unclear. My focus is creating structure, clarity, and momentum so teams can do their best work and clients feel confident at every milestone.'}
-              </p>
+              <div
+                className="[&_b]:text-[#F5F7FF] [&_strong]:text-[#F5F7FF] [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                dangerouslySetInnerHTML={{
+                  __html:
+                    data?.paragraph1 ||
+                    'As a Project Coordinator at Digital Piloto, I sit at the intersection of client expectations, creative execution, and technical implementation.',
+                }}
+              />
+              <div
+                className="[&_b]:text-[#F5F7FF] [&_strong]:text-[#F5F7FF] [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                dangerouslySetInnerHTML={{
+                  __html:
+                    data?.paragraph2 ||
+                    'Great digital work rarely fails because of a lack of talent—it stalls when communication breaks down or scope becomes unclear. My focus is creating structure, clarity, and momentum so teams can do their best work and clients feel confident at every milestone.',
+                }}
+              />
             </motion.div>
           </div>
 

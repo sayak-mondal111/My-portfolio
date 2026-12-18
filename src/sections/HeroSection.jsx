@@ -80,16 +80,18 @@ export function HeroSection({ data }) {
             <span className="text-gradient">Structured Execution.</span>
           </motion.h1>
 
-          <motion.p
+          <motion.div
             variants={{
               hidden: { opacity: 0, y: 16 },
               visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
             }}
-            className="mt-6 text-base sm:text-lg text-[#94A3B8] max-w-xl leading-relaxed"
-          >
-            {data?.subtitle ||
-              "I'm Sayak Mondal, a Project Coordinator passionate about connecting people, processes, and technology to deliver meaningful digital projects."}
-          </motion.p>
+            className="mt-6 text-base sm:text-lg text-[#94A3B8] max-w-xl leading-relaxed [&_b]:text-[#F5F7FF] [&_strong]:text-[#F5F7FF] [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+            dangerouslySetInnerHTML={{
+              __html:
+                data?.subtitle ||
+                "I'm Sayak Mondal, a Project Coordinator passionate about connecting people, processes, and technology to deliver meaningful digital projects.",
+            }}
+          />
 
           {/* CTA Buttons */}
           <motion.div
