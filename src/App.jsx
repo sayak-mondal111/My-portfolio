@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { RobotBackground } from './components/RobotBackground';
 import { AuroraCursor } from './components/AuroraCursor';
 import { KineticMarquee } from './components/KineticMarquee';
 import { Navbar } from './components/Navbar';
@@ -20,6 +21,7 @@ import defaultPortfolio from '../server/data/portfolio.json';
 function PortfolioHome({ data }) {
   return (
     <div className="min-h-screen bg-[#080B14] text-[#F8FAFC] selection:bg-[#6366F1]/30 relative">
+      <RobotBackground />
       <AuroraCursor />
 
       {/* Breathing ambient background orbs */}
