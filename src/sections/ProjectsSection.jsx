@@ -90,19 +90,23 @@ export function ProjectsSection({ customProjects = [] }) {
               onMouseLeave={() => setIsOrbitPaused(false)}
               className="relative w-[330px] h-[330px] sm:w-[460px] sm:h-[460px] flex items-center justify-center"
             >
-              {/* Outer & Inner Orbital Rings */}
-              <motion.div
-                aria-hidden="true"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-4 rounded-full border border-dashed border-[#725CFF]/30"
-              />
-              <motion.div
-                aria-hidden="true"
-                animate={{ rotate: -360 }}
-                transition={{ duration: 45, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-16 sm:inset-20 rounded-full border border-[#20D9E8]/25"
-              />
+              {/* 3 Tilted Glowing Atom Elliptical Rings */}
+              {[0, 60, -60].map((deg, ringIdx) => (
+                <div
+                  key={deg}
+                  aria-hidden="true"
+                  style={{ transform: `rotate(${deg}deg)` }}
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                >
+                  <div
+                    className={`w-[92%] h-[38%] rounded-[100%] border ${
+                      ringIdx === 1
+                        ? 'border-[#725CFF]/60 shadow-[0_0_24px_rgba(114,92,255,0.35),inset_0_0_16px_rgba(114,92,255,0.2)]'
+                        : 'border-[#20D9E8]/60 shadow-[0_0_24px_rgba(32,217,232,0.35),inset_0_0_16px_rgba(32,217,232,0.2)]'
+                    }`}
+                  />
+                </div>
+              ))}
 
               {/* Center Execution Hub */}
               <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-[#20D9E8]/50 bg-gradient-to-br from-[#121A2B] to-[#080B16] flex flex-col items-center justify-center text-center shadow-[0_0_40px_rgba(114,92,255,0.35)]">
