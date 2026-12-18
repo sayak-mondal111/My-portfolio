@@ -8,14 +8,38 @@ import {
   projectCategories,
 } from '../data/projects';
 
-export function ProjectsSection() {
+export function ProjectsSection({ customProjects = [] }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeProject, setActiveProject] = useState(null);
 
+  const normalizedCustom = (customProjects || []).map((p) => ({
+    id: p.id || `custom-${p.name}`,
+    name: p.name || 'Untitled Project',
+    industry: p.industry || 'Digital',
+    category: p.category || 'Other',
+    overview: p.overview || 'Digital project coordination and structured execution.',
+    contribution:
+      p.contribution ||
+      'Coordinated project milestones, stakeholder communication, and cross-team delivery.',
+    technologies: p.technologies || ['WordPress', 'SEO', 'Project Coordination'],
+    accentGradient: p.accentGradient || 'from-indigo-500/20 via-cyan-500/10 to-transparent',
+    caseStudy: p.caseStudy || {
+      context: p.overview || 'Digital project coordination and delivery.',
+      coordinationScope: [
+        'Structured requirement gathering and task breakdown.',
+        'Coordinated cross-functional team handoffs and timelines.',
+        'Maintained client communication and quality checks.',
+      ],
+      executionFocus: 'Delivered structured coordination from kickoff to launch.',
+    },
+  }));
+
+  const allProjects = [...normalizedCustom, ...projectsData];
+
   const filteredProjects =
     selectedCategory === 'All'
-      ? projectsData
-      : projectsData.filter((p) => p.category === selectedCategory);
+      ? allProjects
+      : allProjects.filter((p) => p.category === selectedCategory);
 
   // Split into shelves of 4 books each
   const shelves = [];

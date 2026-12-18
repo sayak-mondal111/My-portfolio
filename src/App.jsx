@@ -45,7 +45,7 @@ function PortfolioHome({ data }) {
         <AboutSection data={data?.about} />
         <ExpertiseSection />
         <ExperienceSection />
-        <ProjectsSection />
+        <ProjectsSection customProjects={data?.projects} />
         <OperationalPlaybookSection />
         <WorkflowSection />
         <LearningSection />
