@@ -39,7 +39,9 @@ export function Footer({ data }) {
             <GithubIcon className="w-4 h-4" />
           </a>
           <a
-            href={`mailto:${email}`}
+            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label="Email"
             className="rounded-xl border border-slate-400/15 bg-[#111827]/70 p-2.5 text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#06B6D4]/50 transition-all"
           >

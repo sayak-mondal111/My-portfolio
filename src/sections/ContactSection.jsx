@@ -19,7 +19,11 @@ export function ContactSection({ data }) {
     const mailBody = encodeURIComponent(
       `Name: ${name}\nEmail: ${email}\n\n${message}`
     );
-    window.location.href = `mailto:${contactEmail}?subject=${mailSubject}&body=${mailBody}`;
+    window.open(
+      `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactEmail)}&su=${mailSubject}&body=${mailBody}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
   };
 
   return (
@@ -41,7 +45,9 @@ export function ContactSection({ data }) {
             className="lg:col-span-5 space-y-4"
           >
             <a
-              href={`mailto:${contactEmail}`}
+              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactEmail)}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-4 rounded-2xl border border-slate-400/15 bg-[#111827]/80 p-5 hover:border-[#06B6D4]/50 transition-all"
             >
               <div className="rounded-xl bg-[#06B6D4]/15 p-3 text-[#06B6D4]">
