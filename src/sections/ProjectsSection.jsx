@@ -114,7 +114,7 @@ export function ProjectsSection({ customProjects = [] }) {
                   className="pointer-events-none absolute inset-0 flex items-center justify-center"
                 >
                   <div
-                    className={`w-[92%] h-[38%] rounded-[100%] border ${
+                    className={`w-[90%] h-[46%] rounded-[100%] border ${
                       ringIdx === 1
                         ? 'border-[#725CFF]/60 shadow-[0_0_24px_rgba(114,92,255,0.35),inset_0_0_16px_rgba(114,92,255,0.2)]'
                         : 'border-[#20D9E8]/60 shadow-[0_0_24px_rgba(32,217,232,0.35),inset_0_0_16px_rgba(32,217,232,0.2)]'
@@ -136,11 +136,19 @@ export function ProjectsSection({ customProjects = [] }) {
               <div className="absolute inset-0 z-20 pointer-events-none">
                 {filteredProjects.map((project, idx) => {
                   const ringDegs = [0, 60, -60];
-                  const ringDeg = ringDegs[idx % 3];
+                  const ringIndex = idx % 3;
+                  const ringDeg = ringDegs[ringIndex];
                   const ringRad = (ringDeg * Math.PI) / 180;
-                  const rx = 46; // % width radius matching w-[92%]
-                  const ry = 19; // % height radius matching h-[38%]
-                  const theta = orbitTime + (idx / filteredProjects.length) * Math.PI * 2;
+                  const nodesInThisRing = Math.ceil((filteredProjects.length - ringIndex) / 3);
+                  const posInRing = Math.floor(idx / 3);
+
+                  const rx = 45; // % width radius matching w-[90%]
+                  const ry = 23; // % height radius matching h-[46%]
+                  const ringOffset = ringIndex * 0.7;
+                  const theta =
+                    orbitTime * (ringIndex === 1 ? -0.85 : 1) +
+                    ringOffset +
+                    (posInRing / Math.max(nodesInThisRing, 1)) * Math.PI * 2;
 
                   const ex = rx * Math.cos(theta);
                   const ey = ry * Math.sin(theta);
