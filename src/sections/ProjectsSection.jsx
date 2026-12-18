@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { BookOpen } from 'lucide-react';
 import { SectionHeader } from '../components/SectionHeader';
 import { CaseStudyModal } from '../components/CaseStudyModal';
 import {
@@ -11,63 +11,34 @@ import {
 export function ProjectsSection() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeProject, setActiveProject] = useState(null);
-  const [hoveredId, setHoveredId] = useState(projectsData[0].id);
 
   const filteredProjects =
     selectedCategory === 'All'
       ? projectsData
       : projectsData.filter((p) => p.category === selectedCategory);
 
-  const spotlightProject =
-    filteredProjects.find((p) => p.id === hoveredId) || filteredProjects[0];
-
-  // 3D Paper Tilt & Sheen Physics
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, -10]), { stiffness: 220, damping: 22 });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-12, 12]), { stiffness: 220, damping: 22 });
-  const sheenX = useSpring(useTransform(mouseX, [-0.5, 0.5], [0, 100]), { stiffness: 200, damping: 25 });
-  const sheenY = useSpring(useTransform(mouseY, [-0.5, 0.5], [0, 100]), { stiffness: 200, damping: 25 });
-  const sheenBackground = useTransform(
-    [sheenX, sheenY],
-    ([x, y]) =>
-      `radial-gradient(420px circle at ${x}% ${y}%, rgba(32, 217, 232, 0.14), rgba(114, 92, 255, 0.06) 40%, transparent 70%)`
-  );
-
-  const handlePaperMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
-    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handlePaperLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
+  // Split into shelves of 4 books each
+  const shelves = [];
+  for (let i = 0; i < filteredProjects.length; i += 4) {
+    shelves.push(filteredProjects.slice(i, i + 4));
+  }
 
   return (
     <section id="projects" className="py-24 px-4 sm:px-6 relative">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          label="Portfolio"
+          label="Portfolio Archive"
           title="Selected Projects & Contributions"
-          subtitle="Hover or select any project to inspect my Project Coordinator contribution and execution scope."
+          subtitle="Each project is archived as a volume—click any book on the shelf to open and flip through its case study pages."
         />
 
         {/* Category Filters */}
-        <div className="flex flex-wrap gap-2 mb-10">
+        <div className="flex flex-wrap gap-2 mb-12">
           {projectCategories.map((category) => (
             <button
               key={category}
               type="button"
-              onClick={() => {
-                setSelectedCategory(category);
-                const first =
-                  category === 'All'
-                    ? projectsData[0]
-                    : projectsData.find((p) => p.category === category);
-                if (first) setHoveredId(first.id);
-              }}
+              onClick={() => setSelectedCategory(category)}
               className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all ${
                 selectedCategory === category
                   ? 'bg-gradient-to-r from-[#725CFF] to-[#20D9E8] text-white shadow-[0_0_20px_rgba(114,92,255,0.3)]'
@@ -79,141 +50,77 @@ export function ProjectsSection() {
           ))}
         </div>
 
-        {/* Interactive Split Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left: Numbered Editorial List */}
-          <div className="lg:col-span-6 space-y-2.5">
-            {filteredProjects.map((project, idx) => {
-              const isSelected = spotlightProject?.id === project.id;
-              return (
-                <motion.button
-                  key={project.id}
-                  type="button"
-                  onMouseEnter={() => setHoveredId(project.id)}
-                  onClick={() => setActiveProject(project)}
-                  whileHover={{ x: 6 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                  className={`w-full text-left rounded-2xl border px-5 py-4 transition-all flex items-center justify-between gap-4 ${
-                    isSelected
-                      ? 'border-[#725CFF]/60 bg-[#121A2B] shadow-[0_8px_30px_rgba(114,92,255,0.15)]'
-                      : 'border-slate-400/10 bg-[#121A2B]/40 hover:border-slate-400/30'
-                  }`}
-                >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <span
-                      className={`text-xs font-mono font-bold ${
-                        isSelected ? 'text-[#20D9E8]' : 'text-[#94A3B8]/60'
-                      }`}
+        {/* 3D Bookshelves */}
+        <div className="space-y-14">
+          {shelves.map((shelf, shelfIdx) => (
+            <div key={shelfIdx} className="relative">
+              <div
+                className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 px-4 sm:px-8 pb-4"
+                style={{ perspective: 1200 }}
+              >
+                {shelf.map((project, idx) => {
+                  const volNum = String(shelfIdx * 4 + idx + 1).padStart(2, '0');
+                  return (
+                    <motion.button
+                      key={project.id}
+                      type="button"
+                      onClick={() => setActiveProject(project)}
+                      initial={{ opacity: 0, y: 24 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      whileHover={{
+                        y: -12,
+                        rotateY: -12,
+                        scale: 1.03,
+                      }}
+                      viewport={{ once: true, margin: '-40px' }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                      style={{ transformStyle: 'preserve-3d' }}
+                      className="group relative text-left focus:outline-none"
                     >
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <div className="truncate">
-                      <h3 className="text-base sm:text-lg font-bold text-[#F5F7FF] truncate">
-                        {project.name}
-                      </h3>
-                      <p className="text-xs text-[#94A3B8]">{project.industry}</p>
-                    </div>
-                  </div>
+                      {/* 3D Book Cover */}
+                      <div className="relative aspect-[3/4.2] w-full rounded-r-xl rounded-l-sm border border-slate-400/25 bg-gradient-to-br from-[#121A2B] via-[#0D1322] to-[#080B16] p-4 sm:p-5 flex flex-col justify-between shadow-[10px_14px_28px_rgba(0,0,0,0.65)] overflow-hidden">
+                        {/* Book Spine */}
+                        <div
+                          aria-hidden="true"
+                          className="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-[#725CFF]/60 via-[#725CFF]/25 to-transparent border-r border-white/10"
+                        />
+                        {/* Subtle Cover Glow */}
+                        <div
+                          aria-hidden="true"
+                          className={`absolute inset-0 bg-gradient-to-br ${project.accentGradient} opacity-60 group-hover:opacity-100 transition-opacity`}
+                        />
 
-                  <ArrowUpRight
-                    className={`w-4 h-4 shrink-0 transition-transform ${
-                      isSelected
-                        ? 'text-[#20D9E8] translate-x-0.5 -translate-y-0.5'
-                        : 'text-[#94A3B8]/50'
-                    }`}
-                  />
-                </motion.button>
-              );
-            })}
-          </div>
+                        <div className="relative z-10 pl-2">
+                          <span className="text-[10px] font-mono uppercase tracking-widest text-[#20D9E8]">
+                            VOL. {volNum}
+                          </span>
+                          <h3 className="mt-2 text-sm sm:text-base font-bold text-[#F5F7FF] leading-snug line-clamp-3">
+                            {project.name}
+                          </h3>
+                        </div>
 
-          {/* Right: 3D Paper Bend Spotlight Preview Card */}
-          <div className="lg:col-span-6 flex" style={{ perspective: 1200 }}>
-            <AnimatePresence mode="wait">
-              {spotlightProject && (
-                <motion.div
-                  key={spotlightProject.id}
-                  initial={{ opacity: 0, rotateY: -12, rotateX: 5, scale: 0.96 }}
-                  animate={{ opacity: 1, rotateY: 0, rotateX: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotateY: 12, rotateX: -5, scale: 0.96 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  onMouseMove={handlePaperMove}
-                  onMouseLeave={handlePaperLeave}
-                  style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-                  className="card-premium relative overflow-hidden rounded-2xl p-6 sm:p-8 w-full flex flex-col justify-between"
-                >
-                  {/* Dynamic 3D Paper Light Sheen */}
-                  <motion.div
-                    aria-hidden="true"
-                    style={{ background: sheenBackground }}
-                    className="pointer-events-none absolute inset-0 z-0"
-                  />
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full border border-[#20D9E8]/30 bg-[#20D9E8]/10 px-3 py-1 text-xs font-mono text-[#20D9E8]">
-                      {spotlightProject.industry}
-                    </span>
-                    <span className="text-xs font-mono text-[#94A3B8]">
-                      Role: Project Coordinator
-                    </span>
-                  </div>
+                        <div className="relative z-10 pl-2 space-y-2">
+                          <span className="inline-block rounded-md border border-slate-400/20 bg-[#080B16]/75 px-2 py-0.5 text-[10px] font-mono text-[#94A3B8]">
+                            {project.industry}
+                          </span>
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#725CFF] group-hover:text-[#20D9E8] transition-colors">
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>Open Book</span>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
 
-                  <h3 className="mt-4 text-2xl sm:text-3xl font-bold text-[#F5F7FF]">
-                    {spotlightProject.name}
-                  </h3>
-
-                  <p className="mt-3 text-sm sm:text-base text-[#94A3B8] leading-relaxed">
-                    {spotlightProject.overview}
-                  </p>
-
-                  <div className="mt-5 rounded-xl border border-[#725CFF]/25 bg-[#080B16]/70 p-4 space-y-3">
-                    <p className="text-xs font-mono uppercase tracking-wider text-[#725CFF]">
-                      My Contribution
-                    </p>
-                    <p className="text-xs sm:text-sm text-[#F5F7FF]/90 leading-relaxed flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#20D9E8] shrink-0 mt-0.5" />
-                      <span>{spotlightProject.contribution}</span>
-                    </p>
-                    {spotlightProject.caseStudy?.coordinationScope && (
-                      <ul className="space-y-1.5 pt-2 border-t border-slate-400/10">
-                        {spotlightProject.caseStudy.coordinationScope.map((item, i) => (
-                          <li key={i} className="text-xs text-[#94A3B8] flex items-start gap-2">
-                            <span className="text-[#20D9E8] mt-0.5">•</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div className="mt-5">
-                    <p className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#94A3B8] mb-2.5">
-                      <Layers className="w-3.5 h-3.5 text-[#20D9E8]" />
-                      <span>Platforms &amp; Stack</span>
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {spotlightProject.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-lg border border-slate-400/15 bg-[#080B16] px-3 py-1 text-xs font-medium text-[#F5F7FF]/90"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveProject(spotlightProject)}
-                    className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#725CFF] to-[#20D9E8] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(114,92,255,0.3)] hover:shadow-[0_0_32px_rgba(32,217,232,0.45)] transition-all"
-                  >
-                    <span>Open Full Case Study</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+              {/* Sleek Shelf Ledge */}
+              <div
+                aria-hidden="true"
+                className="h-3.5 w-full rounded-full bg-gradient-to-r from-[#121A2B] via-[#1E293B] to-[#121A2B] border-t border-slate-400/20 shadow-[0_12px_30px_rgba(0,0,0,0.8)]"
+              />
+            </div>
+          ))}
         </div>
       </div>
 
