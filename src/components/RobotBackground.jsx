@@ -12,75 +12,59 @@ export function RobotBackground() {
     const height = window.innerHeight;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(0, 0, 6.5);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
 
-    const uniforms = {
-      u_time: { value: 0 },
-      u_resolution: { value: new THREE.Vector2(width, height) },
-      u_mouse: { value: new THREE.Vector2(0.5, 0.5) },
-    };
+    // Studio Rim & Key Lighting
+    const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+    scene.add(ambient);
 
-    const vertexShader = `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position, 1.0);
-      }
-    `;
+    const violetLight = new THREE.PointLight(0x725cff, 18, 25);
+    violetLight.position.set(-4, 3, 4);
+    scene.add(violetLight);
 
-    const fragmentShader = `
-      uniform float u_time;
-      uniform vec2 u_resolution;
-      uniform vec2 u_mouse;
-      varying vec2 vUv;
+    const cyanLight = new THREE.PointLight(0x20d9e8, 16, 25);
+    cyanLight.position.set(4, -3, 4);
+    scene.add(cyanLight);
 
-      void main() {
-        vec2 uv = vUv;
-        float t = u_time * 0.25;
+    const topLight = new THREE.DirectionalLight(0xf5f7ff, 1.2);
+    topLight.position.set(0, 5, 5);
+    scene.add(topLight);
 
-        // Flowing Midnight Aurora silk waves
-        float wave1 = sin(uv.x * 3.5 + t + u_mouse.x * 1.2) * 0.18;
-        float wave2 = cos(uv.x * 2.2 - t * 0.8 + u_mouse.y * 1.0) * 0.15;
-        float band1 = smoothstep(0.28, 0.0, abs(uv.y - 0.55 - wave1));
-        float band2 = smoothstep(0.32, 0.0, abs(uv.y - 0.42 - wave2));
-
-        vec3 violet = vec3(0.447, 0.361, 1.0);   // #725CFF
-        vec3 cyan   = vec3(0.125, 0.851, 0.910); // #20D9E8
-
-        vec3 col = violet * band1 * 0.28 + cyan * band2 * 0.22;
-        float alpha = clamp(band1 * 0.35 + band2 * 0.3, 0.0, 0.55);
-
-        gl_FragColor = vec4(col, alpha);
-      }
-    `;
-
-    const material = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader,
-      fragmentShader,
-      transparent: true,
-      depthWrite: false,
+    // Glossy Iridescent 3D TorusKnot
+    const geometry = new THREE.TorusKnotGeometry(1.35, 0.38, 180, 32);
+    const material = new THREE.MeshPhysicalMaterial({
+      color: 0x121a2b,
+      metalness: 0.75,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1,
+      iridescence: 0.85,
+      iridescenceIOR: 1.3,
     });
 
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-    scene.add(quad);
+    const knot = new THREE.Mesh(geometry, material);
+    knot.position.set(0, 0, -1);
+    scene.add(knot);
 
+    const mouse = { x: 0, y: 0 };
     const onMouseMove = (e) => {
-      uniforms.u_mouse.value.x = e.clientX / window.innerWidth;
-      uniforms.u_mouse.value.y = 1.0 - e.clientY / window.innerHeight;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
     window.addEventListener('mousemove', onMouseMove, { passive: true });
 
     const onResize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      uniforms.u_resolution.value.set(w, h);
     };
     window.addEventListener('resize', onResize, { passive: true });
 
@@ -88,7 +72,12 @@ export function RobotBackground() {
     let animationFrameId;
 
     const animate = () => {
-      uniforms.u_time.value = clock.getElapsedTime();
+      const t = clock.getElapsedTime();
+
+      knot.rotation.x = t * 0.18 + mouse.y * 0.35;
+      knot.rotation.y = t * 0.24 + mouse.x * 0.45;
+      knot.position.y = Math.sin(t * 0.8) * 0.15;
+
       renderer.render(scene, camera);
       animationFrameId = requestAnimationFrame(animate);
     };
@@ -99,7 +88,7 @@ export function RobotBackground() {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
-      quad.geometry.dispose();
+      geometry.dispose();
       material.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -112,7 +101,7 @@ export function RobotBackground() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0"
+      className="pointer-events-none fixed inset-0 z-0 opacity-45"
     />
   );
 }
