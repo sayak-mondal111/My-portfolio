@@ -12,46 +12,86 @@ export function RobotBackground() {
     const height = window.innerHeight;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x080b16, 0.085);
+    scene.fog = new THREE.FogExp2(0x080b16, 0.06);
 
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
-    camera.position.set(0, 2.2, 7.5);
-    camera.lookAt(0, 0, 0);
+    camera.position.set(0, 0, 10);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
 
-    // Sleek 3D Wireframe Terrain Mesh
-    const planeGeo = new THREE.PlaneGeometry(24, 16, 48, 32);
-    planeGeo.rotateX(-Math.PI / 2.25);
+    // Lighting
+    const ambient = new THREE.AmbientLight(0xffffff, 0.35);
+    scene.add(ambient);
 
-    const planeMat = new THREE.MeshBasicMaterial({
+    const violetLight = new THREE.PointLight(0x725cff, 10, 25);
+    violetLight.position.set(-5, 4, 6);
+    scene.add(violetLight);
+
+    const cyanLight = new THREE.PointLight(0x20d9e8, 10, 25);
+    cyanLight.position.set(5, -4, 6);
+    scene.add(cyanLight);
+
+    // Floating 3D Geometric Monoliths
+    const count = width < 768 ? 16 : 28;
+    const shapes = [];
+    const geometries = [
+      new THREE.OctahedronGeometry(0.55, 0),
+      new THREE.BoxGeometry(0.65, 0.65, 0.65),
+      new THREE.TetrahedronGeometry(0.55, 0),
+    ];
+
+    const solidMat = new THREE.MeshStandardMaterial({
+      color: 0x121a2b,
+      metalness: 0.85,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.55,
+    });
+
+    const edgeMatViolet = new THREE.LineBasicMaterial({
       color: 0x725cff,
-      wireframe: true,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.4,
     });
-
-    const terrain = new THREE.Mesh(planeGeo, planeMat);
-    terrain.position.set(0, -1.2, -1.5);
-    scene.add(terrain);
-
-    // Subtle Secondary Cyan Accent Mesh
-    const accentGeo = new THREE.PlaneGeometry(24, 16, 24, 16);
-    accentGeo.rotateX(-Math.PI / 2.25);
-
-    const accentMat = new THREE.MeshBasicMaterial({
+    const edgeMatCyan = new THREE.LineBasicMaterial({
       color: 0x20d9e8,
-      wireframe: true,
       transparent: true,
-      opacity: 0.1,
+      opacity: 0.35,
     });
 
-    const accentTerrain = new THREE.Mesh(accentGeo, accentMat);
-    accentTerrain.position.set(0, -1.25, -1.5);
-    scene.add(accentTerrain);
+    for (let i = 0; i < count; i++) {
+      const geo = geometries[i % geometries.length];
+      const group = new THREE.Group();
+
+      const mesh = new THREE.Mesh(geo, solidMat);
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo),
+        i % 2 === 0 ? edgeMatViolet : edgeMatCyan
+      );
+      group.add(mesh);
+      group.add(edges);
+
+      group.position.set(
+        (Math.random() - 0.5) * 16,
+        (Math.random() - 0.5) * 10,
+        (Math.random() - 0.5) * 8 - 2
+      );
+
+      const scale = Math.random() * 0.8 + 0.45;
+      group.scale.set(scale, scale, scale);
+
+      group.userData = {
+        rx: (Math.random() - 0.5) * 0.008,
+        ry: (Math.random() - 0.5) * 0.01,
+        vy: Math.random() * 0.008 + 0.004,
+      };
+
+      scene.add(group);
+      shapes.push(group);
+    }
 
     const mouse = { x: 0, y: 0 };
     const onMouseMove = (e) => {
@@ -69,37 +109,20 @@ export function RobotBackground() {
     };
     window.addEventListener('resize', onResize, { passive: true });
 
-    const clock = new THREE.Clock();
     let animationFrameId;
-
     const animate = () => {
-      const t = clock.getElapsedTime();
-
-      const pos = planeGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const z = pos.getZ(i);
-        const y =
-          Math.sin(x * 0.45 + t * 0.8) * 0.35 +
-          Math.cos(z * 0.45 + t * 0.65) * 0.35;
-        pos.setY(i, y);
+      for (const s of shapes) {
+        s.rotation.x += s.userData.rx;
+        s.rotation.y += s.userData.ry;
+        s.position.y += s.userData.vy;
+        if (s.position.y > 6.5) {
+          s.position.y = -6.5;
+        }
       }
-      pos.needsUpdate = true;
 
-      const accentPos = accentGeo.attributes.position;
-      for (let i = 0; i < accentPos.count; i++) {
-        const x = accentPos.getX(i);
-        const z = accentPos.getZ(i);
-        const y =
-          Math.cos(x * 0.4 + t * 0.7) * 0.3 +
-          Math.sin(z * 0.4 + t * 0.55) * 0.3;
-        accentPos.setY(i, y);
-      }
-      accentPos.needsUpdate = true;
-
-      camera.position.x += (mouse.x * 0.9 - camera.position.x) * 0.035;
-      camera.position.y += (2.2 + mouse.y * 0.35 - camera.position.y) * 0.035;
-      camera.lookAt(0, -0.3, -1);
+      camera.position.x += (mouse.x * 1.1 - camera.position.x) * 0.035;
+      camera.position.y += (mouse.y * 0.7 - camera.position.y) * 0.035;
+      camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
       animationFrameId = requestAnimationFrame(animate);
@@ -111,10 +134,10 @@ export function RobotBackground() {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
-      planeGeo.dispose();
-      planeMat.dispose();
-      accentGeo.dispose();
-      accentMat.dispose();
+      geometries.forEach((g) => g.dispose());
+      solidMat.dispose();
+      edgeMatViolet.dispose();
+      edgeMatCyan.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
