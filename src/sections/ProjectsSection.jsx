@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Layers, Compass } from 'lucide-react';
 import { SectionHeader } from '../components/SectionHeader';
@@ -44,6 +44,21 @@ export function ProjectsSection({ customProjects = [] }) {
 
   const [selectedId, setSelectedId] = useState(allProjects[0]?.id);
   const [isOrbitPaused, setIsOrbitPaused] = useState(false);
+  const [orbitTime, setOrbitTime] = useState(0);
+
+  useEffect(() => {
+    if (isOrbitPaused) return;
+    let rafId;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      setOrbitTime((prev) => prev + dt * 0.45);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isOrbitPaused]);
   const spotlightProject =
     filteredProjects.find((p) => p.id === selectedId) || filteredProjects[0];
 
@@ -117,36 +132,35 @@ export function ProjectsSection({ customProjects = [] }) {
                 <span className="text-[9px] font-mono text-[#94A3B8]">Hub</span>
               </div>
 
-              {/* Continuously Orbiting Project Nodes */}
-              <motion.div
-                animate={{ rotate: isOrbitPaused ? undefined : 360 }}
-                transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-0 z-20 pointer-events-none"
-              >
+              {/* Project Nodes Moving Along the 3 Tilted Elliptical Atom Rings */}
+              <div className="absolute inset-0 z-20 pointer-events-none">
                 {filteredProjects.map((project, idx) => {
-                  const total = filteredProjects.length;
-                  const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
-                  const radiusPct = 43; // % from center
-                  const left = `${50 + radiusPct * Math.cos(angle)}%`;
-                  const top = `${50 + radiusPct * Math.sin(angle)}%`;
+                  const ringDegs = [0, 60, -60];
+                  const ringDeg = ringDegs[idx % 3];
+                  const ringRad = (ringDeg * Math.PI) / 180;
+                  const rx = 46; // % width radius matching w-[92%]
+                  const ry = 19; // % height radius matching h-[38%]
+                  const theta = orbitTime + (idx / filteredProjects.length) * Math.PI * 2;
+
+                  const ex = rx * Math.cos(theta);
+                  const ey = ry * Math.sin(theta);
+                  const left = `${50 + ex * Math.cos(ringRad) - ey * Math.sin(ringRad)}%`;
+                  const top = `${50 + ex * Math.sin(ringRad) + ey * Math.cos(ringRad)}%`;
                   const isSelected = spotlightProject?.id === project.id;
 
                   return (
-                    <motion.button
+                    <button
                       key={project.id}
                       type="button"
                       onMouseEnter={() => setSelectedId(project.id)}
                       onClick={() => setSelectedId(project.id)}
-                      animate={{ rotate: isOrbitPaused ? undefined : -360 }}
-                      transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
-                      whileHover={{ scale: 1.15 }}
-                      style={{ left, top, marginLeft: '-28px', marginTop: '-28px' }}
-                      className="pointer-events-auto absolute group flex flex-col items-center focus:outline-none"
+                      style={{ left, top, transform: 'translate(-50%, -50%)' }}
+                      className="pointer-events-auto absolute group flex flex-col items-center focus:outline-none transition-transform duration-150 hover:scale-115"
                     >
                       <div
-                        className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-300 ${
+                        className={`w-11 h-11 sm:w-13 sm:h-13 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-300 ${
                           isSelected
-                            ? 'border-[#20D9E8] bg-[#121A2B] shadow-[0_0_25px_rgba(32,217,232,0.55)] scale-110'
+                            ? 'border-[#20D9E8] bg-[#121A2B] shadow-[0_0_25px_rgba(32,217,232,0.65)] scale-110'
                             : 'border-slate-400/25 bg-[#080B16]/90 hover:border-[#725CFF]/70'
                         }`}
                       >
@@ -154,10 +168,10 @@ export function ProjectsSection({ customProjects = [] }) {
                           <img
                             src={project.mediaUrl}
                             alt={project.name}
-                            className="w-full h-full object-contain p-2"
+                            className="w-full h-full object-contain p-1.5"
                           />
                         ) : (
-                          <span className="text-xs font-mono font-bold text-[#F5F7FF]">
+                          <span className="text-[11px] font-mono font-bold text-[#F5F7FF]">
                             {project.name
                               .split(' ')
                               .map((w) => w[0])
@@ -168,20 +182,20 @@ export function ProjectsSection({ customProjects = [] }) {
                         )}
                       </div>
                       <span
-                        className={`mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium whitespace-nowrap transition-colors ${
+                        className={`mt-1 px-2 py-0.5 rounded-md text-[10px] font-medium whitespace-nowrap transition-colors ${
                           isSelected
-                            ? 'bg-[#725CFF]/25 text-[#F5F7FF] border border-[#725CFF]/40'
+                            ? 'bg-[#725CFF]/30 text-[#F5F7FF] border border-[#725CFF]/40'
                             : 'text-[#94A3B8] group-hover:text-[#F5F7FF]'
                         }`}
                       >
-                        {project.name.length > 16
-                          ? `${project.name.slice(0, 15)}…`
+                        {project.name.length > 15
+                          ? `${project.name.slice(0, 14)}…`
                           : project.name}
                       </span>
-                    </motion.button>
+                    </button>
                   );
                 })}
-              </motion.div>
+              </div>
             </div>
           </div>
 
