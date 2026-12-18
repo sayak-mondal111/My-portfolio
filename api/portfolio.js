@@ -8,6 +8,14 @@ const pool = process.env.DATABASE_URL
   : null;
 
 export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   if (!pool) {
     return res.status(500).json({ error: 'DATABASE_URL is not configured' });
   }
@@ -26,11 +34,11 @@ export default async function handler(req, res) {
       if (result.rows.length > 0) {
         return res.status(200).json(result.rows[0].data);
       }
-      return res.status(404).json({ error: 'Portfolio data not found' });
+      return res.status(200).json({});
     }
 
     if (req.method === 'PUT') {
-      const updated = req.body;
+      const updated = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
       if (!updated || typeof updated !== 'object') {
         return res.status(400).json({ error: 'Invalid portfolio payload' });
       }
