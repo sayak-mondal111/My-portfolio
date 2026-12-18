@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Save, ArrowLeft, Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { Save, ArrowLeft, Plus, Trash2, CheckCircle2, Lock, LogOut } from 'lucide-react';
+
+const ADMIN_USER = import.meta.env.VITE_ADMIN_USER || 'sayak';
+const ADMIN_PASS = import.meta.env.VITE_ADMIN_PASS || 'Sayak@2026';
 
 const tabs = [
   'Hero',
@@ -15,10 +18,35 @@ const tabs = [
 ];
 
 export function AdminPage({ data, onSave }) {
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => sessionStorage.getItem('admin_auth') === 'true'
+  );
+  const [loginUser, setLoginUser] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [loginError, setLoginError] = useState('');
+
   const [activeTab, setActiveTab] = useState('Hero');
   const [formData, setFormData] = useState(data);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (loginUser.trim() === ADMIN_USER && loginPass === ADMIN_PASS) {
+      sessionStorage.setItem('admin_auth', 'true');
+      setIsAuthenticated(true);
+      setLoginError('');
+    } else {
+      setLoginError('Invalid User ID or Password.');
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('admin_auth');
+    setIsAuthenticated(false);
+    setLoginUser('');
+    setLoginPass('');
+  };
 
   useEffect(() => {
     setFormData(data);
@@ -91,6 +119,66 @@ export function AdminPage({ data, onSave }) {
     setFormData((prev) => ({ ...prev, projects: next }));
   };
 
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#080B16] text-[#F5F7FF] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl border border-slate-400/20 bg-[#121A2B]/90 p-7 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.75)]">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="rounded-xl bg-[#725CFF]/15 border border-[#725CFF]/30 p-2.5 text-[#725CFF]">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">Admin Login</h1>
+              <p className="text-xs text-[#94A3B8]">Sign in to manage your portfolio</p>
+            </div>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">User ID</label>
+              <input
+                type="text"
+                required
+                value={loginUser}
+                onChange={(e) => setLoginUser(e.target.value)}
+                placeholder="Enter User ID"
+                className="w-full rounded-xl border border-slate-400/15 bg-[#080B16] px-4 py-2.5 text-sm text-[#F5F7FF] focus:border-[#725CFF] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">Password</label>
+              <input
+                type="password"
+                required
+                value={loginPass}
+                onChange={(e) => setLoginPass(e.target.value)}
+                placeholder="Enter Password"
+                className="w-full rounded-xl border border-slate-400/15 bg-[#080B16] px-4 py-2.5 text-sm text-[#F5F7FF] focus:border-[#725CFF] focus:outline-none"
+              />
+            </div>
+
+            {loginError && (
+              <p className="text-xs text-red-400 font-medium">{loginError}</p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-gradient-to-r from-[#725CFF] to-[#20D9E8] py-2.5 text-sm font-semibold text-white shadow-lg hover:opacity-95 transition-opacity"
+            >
+              Sign In
+            </button>
+          </form>
+
+          <div className="mt-5 text-center">
+            <Link to="/" className="text-xs font-mono text-[#94A3B8] hover:text-[#20D9E8]">
+              &larr; Back to Portfolio
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#080B14] text-[#F8FAFC] p-6 sm:p-10">
       <div className="mx-auto max-w-5xl">
@@ -109,15 +197,24 @@ export function AdminPage({ data, onSave }) {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#06B6D4] px-5 py-2.5 text-sm font-semibold text-white shadow-lg disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            <span>{saving ? 'Saving...' : 'Save All Changes'}</span>
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/20 bg-[#121A2B] px-4 py-2.5 text-xs font-semibold text-[#94A3B8] hover:text-[#F5F7FF] transition-colors"
+            >
+              <LogOut className="w-4 h-4" /> Logout
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveAll}
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#725CFF] to-[#20D9E8] px-5 py-2.5 text-sm font-semibold text-white shadow-lg disabled:opacity-50"
+            >
+              <Save className="w-4 h-4" />
+              <span>{saving ? 'Saving...' : 'Save All Changes'}</span>
+            </button>
+          </div>
         </div>
 
         {statusMsg && (
