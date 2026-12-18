@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
 import { SectionHeader } from '../components/SectionHeader';
 import { CaseStudyModal } from '../components/CaseStudyModal';
@@ -20,6 +20,30 @@ export function ProjectsSection() {
 
   const spotlightProject =
     filteredProjects.find((p) => p.id === hoveredId) || filteredProjects[0];
+
+  // 3D Paper Tilt & Sheen Physics
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, -10]), { stiffness: 220, damping: 22 });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-12, 12]), { stiffness: 220, damping: 22 });
+  const sheenX = useSpring(useTransform(mouseX, [-0.5, 0.5], [0, 100]), { stiffness: 200, damping: 25 });
+  const sheenY = useSpring(useTransform(mouseY, [-0.5, 0.5], [0, 100]), { stiffness: 200, damping: 25 });
+  const sheenBackground = useTransform(
+    [sheenX, sheenY],
+    ([x, y]) =>
+      `radial-gradient(420px circle at ${x}% ${y}%, rgba(32, 217, 232, 0.14), rgba(114, 92, 255, 0.06) 40%, transparent 70%)`
+  );
+
+  const handlePaperMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handlePaperLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   return (
     <section id="projects" className="py-24 px-4 sm:px-6 relative">
@@ -103,18 +127,27 @@ export function ProjectsSection() {
             })}
           </div>
 
-          {/* Right: Full-Height Spotlight Preview Card */}
-          <div className="lg:col-span-6 flex">
+          {/* Right: 3D Paper Bend Spotlight Preview Card */}
+          <div className="lg:col-span-6 flex" style={{ perspective: 1200 }}>
             <AnimatePresence mode="wait">
               {spotlightProject && (
                 <motion.div
                   key={spotlightProject.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.22 }}
-                  className="card-premium rounded-2xl p-6 sm:p-8 w-full flex flex-col justify-between"
+                  initial={{ opacity: 0, rotateY: -12, rotateX: 5, scale: 0.96 }}
+                  animate={{ opacity: 1, rotateY: 0, rotateX: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotateY: 12, rotateX: -5, scale: 0.96 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  onMouseMove={handlePaperMove}
+                  onMouseLeave={handlePaperLeave}
+                  style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+                  className="card-premium relative overflow-hidden rounded-2xl p-6 sm:p-8 w-full flex flex-col justify-between"
                 >
+                  {/* Dynamic 3D Paper Light Sheen */}
+                  <motion.div
+                    aria-hidden="true"
+                    style={{ background: sheenBackground }}
+                    className="pointer-events-none absolute inset-0 z-0"
+                  />
                   <div className="flex items-center justify-between gap-3">
                     <span className="rounded-full border border-[#20D9E8]/30 bg-[#20D9E8]/10 px-3 py-1 text-xs font-mono text-[#20D9E8]">
                       {spotlightProject.industry}
