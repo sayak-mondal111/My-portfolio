@@ -35,7 +35,7 @@ export function AboutSection({ data }) {
           <div className="lg:col-span-5">
             <SectionHeader
               label="About Me"
-              title="Beyond Managing Tasks. Building Better Execution."
+              title={data?.heading || 'Beyond Managing Tasks. Building Better Execution.'}
             />
             <motion.div
               initial={{ opacity: 0, y: 16 }}
