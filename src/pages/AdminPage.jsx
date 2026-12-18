@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Save, ArrowLeft, Plus, Trash2, CheckCircle2, Lock, LogOut } from 'lucide-react';
+import { RichTextEditor } from '../components/RichTextEditor';
 
 const ADMIN_USER = import.meta.env.VITE_ADMIN_USER || 'sayak';
 const ADMIN_PASS = import.meta.env.VITE_ADMIN_PASS || 'Sayak@2026';
@@ -275,15 +276,12 @@ export function AdminPage({ data, onSave }) {
                   />
                 </div>
               </div>
-              <div>
-                <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">Subtitle</label>
-                <textarea
-                  rows={3}
-                  value={formData.hero?.subtitle || ''}
-                  onChange={(e) => updateHero('subtitle', e.target.value)}
-                  className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
-                />
-              </div>
+              <RichTextEditor
+                label="Subtitle"
+                value={formData.hero?.subtitle || ''}
+                onChange={(val) => updateHero('subtitle', val)}
+                placeholder="Write your hero subtitle..."
+              />
               <div>
                 <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">
                   Hero Portrait Image / Video (URL or Upload File)
@@ -323,24 +321,16 @@ export function AdminPage({ data, onSave }) {
                   className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">Paragraph 1</label>
-                <textarea
-                  rows={3}
-                  value={formData.about?.paragraph1 || ''}
-                  onChange={(e) => updateAbout('paragraph1', e.target.value)}
-                  className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-mono text-[#94A3B8] mb-1.5">Paragraph 2</label>
-                <textarea
-                  rows={3}
-                  value={formData.about?.paragraph2 || ''}
-                  onChange={(e) => updateAbout('paragraph2', e.target.value)}
-                  className="w-full rounded-xl border border-slate-400/15 bg-[#0D1220] px-4 py-2.5 text-sm"
-                />
-              </div>
+              <RichTextEditor
+                label="Paragraph 1"
+                value={formData.about?.paragraph1 || ''}
+                onChange={(val) => updateAbout('paragraph1', val)}
+              />
+              <RichTextEditor
+                label="Paragraph 2"
+                value={formData.about?.paragraph2 || ''}
+                onChange={(val) => updateAbout('paragraph2', val)}
+              />
             </div>
           )}
 
