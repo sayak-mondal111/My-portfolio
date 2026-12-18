@@ -43,6 +43,7 @@ export function ProjectsSection({ customProjects = [] }) {
       : allProjects.filter((p) => p.category === selectedCategory);
 
   const [selectedId, setSelectedId] = useState(allProjects[0]?.id);
+  const [isOrbitPaused, setIsOrbitPaused] = useState(false);
   const spotlightProject =
     filteredProjects.find((p) => p.id === selectedId) || filteredProjects[0];
 
@@ -84,7 +85,11 @@ export function ProjectsSection({ customProjects = [] }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left: Orbital Constellation Map */}
           <div className="lg:col-span-7 flex items-center justify-center">
-            <div className="relative w-[330px] h-[330px] sm:w-[460px] sm:h-[460px] flex items-center justify-center">
+            <div
+              onMouseEnter={() => setIsOrbitPaused(true)}
+              onMouseLeave={() => setIsOrbitPaused(false)}
+              className="relative w-[330px] h-[330px] sm:w-[460px] sm:h-[460px] flex items-center justify-center"
+            >
               {/* Outer & Inner Orbital Rings */}
               <motion.div
                 aria-hidden="true"
@@ -108,63 +113,71 @@ export function ProjectsSection({ customProjects = [] }) {
                 <span className="text-[9px] font-mono text-[#94A3B8]">Hub</span>
               </div>
 
-              {/* Orbital Project Nodes */}
-              {filteredProjects.map((project, idx) => {
-                const total = filteredProjects.length;
-                const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
-                const radiusPct = 43; // % from center
-                const left = `${50 + radiusPct * Math.cos(angle)}%`;
-                const top = `${50 + radiusPct * Math.sin(angle)}%`;
-                const isSelected = spotlightProject?.id === project.id;
+              {/* Continuously Orbiting Project Nodes */}
+              <motion.div
+                animate={{ rotate: isOrbitPaused ? undefined : 360 }}
+                transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
+                className="absolute inset-0 z-20 pointer-events-none"
+              >
+                {filteredProjects.map((project, idx) => {
+                  const total = filteredProjects.length;
+                  const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
+                  const radiusPct = 43; // % from center
+                  const left = `${50 + radiusPct * Math.cos(angle)}%`;
+                  const top = `${50 + radiusPct * Math.sin(angle)}%`;
+                  const isSelected = spotlightProject?.id === project.id;
 
-                return (
-                  <motion.button
-                    key={project.id}
-                    type="button"
-                    onMouseEnter={() => setSelectedId(project.id)}
-                    onClick={() => setSelectedId(project.id)}
-                    whileHover={{ scale: 1.15 }}
-                    style={{ left, top, transform: 'translate(-50%, -50%)' }}
-                    className={`absolute z-20 group flex flex-col items-center focus:outline-none`}
-                  >
-                    <div
-                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-300 ${
-                        isSelected
-                          ? 'border-[#20D9E8] bg-[#121A2B] shadow-[0_0_25px_rgba(32,217,232,0.55)] scale-110'
-                          : 'border-slate-400/25 bg-[#080B16]/90 hover:border-[#725CFF]/70'
-                      }`}
+                  return (
+                    <motion.button
+                      key={project.id}
+                      type="button"
+                      onMouseEnter={() => setSelectedId(project.id)}
+                      onClick={() => setSelectedId(project.id)}
+                      animate={{ rotate: isOrbitPaused ? undefined : -360 }}
+                      transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
+                      whileHover={{ scale: 1.15 }}
+                      style={{ left, top, marginLeft: '-28px', marginTop: '-28px' }}
+                      className="pointer-events-auto absolute group flex flex-col items-center focus:outline-none"
                     >
-                      {project.mediaUrl ? (
-                        <img
-                          src={project.mediaUrl}
-                          alt={project.name}
-                          className="w-full h-full object-contain p-2"
-                        />
-                      ) : (
-                        <span className="text-xs font-mono font-bold text-[#F5F7FF]">
-                          {project.name
-                            .split(' ')
-                            .map((w) => w[0])
-                            .join('')
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </span>
-                      )}
-                    </div>
-                    <span
-                      className={`mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium whitespace-nowrap transition-colors ${
-                        isSelected
-                          ? 'bg-[#725CFF]/25 text-[#F5F7FF] border border-[#725CFF]/40'
-                          : 'text-[#94A3B8] group-hover:text-[#F5F7FF]'
-                      }`}
-                    >
-                      {project.name.length > 16
-                        ? `${project.name.slice(0, 15)}…`
-                        : project.name}
-                    </span>
-                  </motion.button>
-                );
-              })}
+                      <div
+                        className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-300 ${
+                          isSelected
+                            ? 'border-[#20D9E8] bg-[#121A2B] shadow-[0_0_25px_rgba(32,217,232,0.55)] scale-110'
+                            : 'border-slate-400/25 bg-[#080B16]/90 hover:border-[#725CFF]/70'
+                        }`}
+                      >
+                        {project.mediaUrl ? (
+                          <img
+                            src={project.mediaUrl}
+                            alt={project.name}
+                            className="w-full h-full object-contain p-2"
+                          />
+                        ) : (
+                          <span className="text-xs font-mono font-bold text-[#F5F7FF]">
+                            {project.name
+                              .split(' ')
+                              .map((w) => w[0])
+                              .join('')
+                              .slice(0, 2)
+                              .toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium whitespace-nowrap transition-colors ${
+                          isSelected
+                            ? 'bg-[#725CFF]/25 text-[#F5F7FF] border border-[#725CFF]/40'
+                            : 'text-[#94A3B8] group-hover:text-[#F5F7FF]'
+                        }`}
+                      >
+                        {project.name.length > 16
+                          ? `${project.name.slice(0, 15)}…`
+                          : project.name}
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </motion.div>
             </div>
           </div>
 
