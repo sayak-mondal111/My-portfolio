@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://sayakmondal-portfolio.netlify.app/sitemap.xml
+Sitemap: https://sayakmondal-portfolio.vercel.app/sitemap.xml
