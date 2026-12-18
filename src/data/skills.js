@@ -1,71 +1,68 @@
-                                
-             
-                
-                      
-                 
-                   
- 
-
-export const skillCategories                  = [
+export const skillCategories = [
   {
-    id: 'project-management',
-    title: 'Project Management',
-    description: 'Structuring timelines, aligning stakeholders, and keeping delivery on track.',
-    accent: '#6366F1',
+    id: 'project-coordination',
+    title: 'Project Coordination & Management',
+    description:
+      'Managing project activities, coordinating resources, and maintaining smooth communication between stakeholders and execution teams.',
+    accent: '#725CFF',
     skills: [
-      'Project Planning',
-      'Task Management',
-      'Timeline Monitoring',
-      'Team Coordination',
-      'Client Communication',
+      'Project Planning & Coordination',
+      'Task Assignment & Tracking',
+      'Timeline & Milestone Monitoring',
       'Requirement Gathering',
-      'Stakeholder Management',
-      'Documentation',
+      'Client & Stakeholder Communication',
+      'Team Collaboration',
+      'Project Documentation',
+      'Meeting Management & MOM',
+      'Dependency & Issue Tracking',
     ],
   },
   {
-    id: 'digital-marketing',
-    title: 'Digital Marketing',
-    description: 'Coordinating search visibility, analytics tracking, and campaign execution.',
-    accent: '#06B6D4',
+    id: 'digital-pm',
+    title: 'Digital Project Management',
+    description:
+      'Coordinating digital projects from initial requirements to implementation, review, and delivery.',
+    accent: '#20D9E8',
     skills: [
-      'SEO',
-      'Google Search Console',
-      'Google Analytics 4',
-      'Google Business Profile',
-      'Keyword Research',
-      'Meta Ads Coordination',
-      'Lead Quality Monitoring',
+      'Website Development Coordination',
+      'SEO Project Management',
+      'Digital Marketing Coordination',
+      'Project Workflow Management',
+      'Client Approval Management',
+      'Deliverable Tracking',
+      'Cross-Functional Team Coordination',
     ],
   },
   {
     id: 'technical-knowledge',
     title: 'Technical Knowledge',
-    description: 'Bridging communication between business requirements and engineering teams.',
+    description:
+      'Developing practical technical knowledge to improve communication with development teams and understand digital project requirements.',
     accent: '#A78BFA',
     skills: [
       'WordPress',
       'PHP Fundamentals',
-      'HTML',
-      'CSS',
-      'JavaScript',
+      'HTML, CSS & JavaScript',
       'API Fundamentals',
+      'Meta WhatsApp Business Platform',
       'Gmail API Concepts',
       'Supabase Fundamentals',
+      'Website Hosting & Deployment Concepts',
     ],
   },
   {
-    id: 'tools',
+    id: 'tools-platforms',
     title: 'Tools & Platforms',
-    description: 'Daily operational stack for tracking, reporting, and digital delivery.',
-    accent: '#6366F1',
+    description: 'Daily operational stack for tracking, analytics, and digital project delivery.',
+    accent: '#725CFF',
     skills: [
       'Jira',
       'Google Workspace',
       'Google Sheets',
       'WordPress',
-      'GA4',
-      'GSC',
+      'Google Analytics 4',
+      'Google Search Console',
+      'Google Business Profile',
       'Meta Business Suite',
       'Supabase',
     ],

@@ -1,28 +1,4 @@
-                             
-         
-                
-                 
-               
-               
-            
-
-                              
-             
-               
-                   
-                                            
-                   
-                       
-                         
-                         
-              
-                    
-                                
-                           
-    
- 
-
-export const projectCategories                    = [
+export const projectCategories = [
   'All',
   'Healthcare',
   'Hospitality',
@@ -31,120 +7,129 @@ export const projectCategories                    = [
   'Other',
 ];
 
-export const projectsData                = [
+export const projectsData = [
   {
     id: 'hudson-side-health',
     name: 'Hudson Side Health',
     industry: 'Healthcare',
     category: 'Healthcare',
     overview:
-      'Healthcare digital presence and service-focused web coordination aimed at improving patient information clarity and online discoverability.',
+      'Contributed to healthcare website development coordination and SEO project initiation.',
     contribution:
-      'Coordinated website updates, content alignment, and SEO implementation milestones between client stakeholders and the internal delivery team.',
-    technologies: ['WordPress', 'SEO', 'Google Search Console', 'GA4'],
+      'Coordinated website development milestones, healthcare service structure, and SEO planning with internal teams.',
+    technologies: ['WordPress', 'SEO', 'Keyword Research', 'Content Coordination'],
     accentGradient: 'from-indigo-500/20 via-cyan-500/10 to-transparent',
     caseStudy: {
       context:
-        'A healthcare provider requiring structured digital coordination to keep service pages accurate, accessible, and aligned with search visibility goals.',
+        'Contributed to healthcare website development coordination and SEO project initiation.',
       coordinationScope: [
-        'Gathered page-level content requirements and structured revision cycles.',
-        'Coordinated with web developers on WordPress layout and mobile responsiveness.',
-        'Tracked on-page SEO tasks and Google Search Console indexing.',
+        'Website development coordination.',
+        'Healthcare service structure and requirements.',
+        'SEO planning and keyword research coordination.',
+        'Coordination of healthcare-related website content.',
       ],
       executionFocus:
-        'Ensured smooth communication between healthcare stakeholders and technical/SEO teams without delaying publishing timelines.',
+        'Ensured structured requirement gathering and smooth alignment between healthcare content and SEO initiation.',
     },
   },
   {
     id: 'aquyas',
     name: 'Aquyas',
-    industry: 'Hospitality / Travel',
+    industry: 'Hospitality & Tourism',
     category: 'Hospitality',
     overview:
-      'Digital project coordination for a hospitality-focused brand, aligning visual presentation, service offerings, and search visibility.',
+      'Contributed to SEO and digital marketing coordination for a hospitality business operating across multiple locations.',
     contribution:
-      'Managed task pipelines, client feedback iterations, and cross-team delivery schedules for web and digital marketing tasks.',
-    technologies: ['WordPress', 'HTML/CSS', 'SEO', 'Google Workspace'],
+      'Coordinated multi-location SEO, Google Business Profile management, and website/content follow-ups.',
+    technologies: ['SEO', 'Google Business Profile', 'Keyword Monitoring', 'Content Follow-ups'],
     accentGradient: 'from-cyan-500/20 via-indigo-500/10 to-transparent',
     caseStudy: {
       context:
-        'A hospitality brand needing cohesive digital execution across website presentation and local/organic search.',
+        'Contributed to SEO and digital marketing coordination for a hospitality business operating across multiple locations.',
       coordinationScope: [
-        'Organized client assets, copy revisions, and design feedback into actionable tickets.',
-        'Monitored sprint-level deliverables across design and development.',
-        'Coordinated SEO metadata and performance checks prior to launch.',
+        'SEO project coordination.',
+        'Google Business Profile management.',
+        'Keyword ranking monitoring.',
+        'Multi-location SEO coordination.',
+        'Website and content-related follow-ups.',
       ],
       executionFocus:
-        'Maintained clear visibility on deliverable status and kept stakeholder expectations aligned.',
+        'Maintained consistent multi-location search visibility and timely content follow-ups.',
     },
   },
   {
     id: 'ceebee-design-studio',
     name: 'CeeBee Design Studio',
-    industry: 'Interior & Design',
+    industry: 'Interior Design',
     category: 'Marketing',
     overview:
-      'Digital marketing and web coordination for an interior design studio, supporting portfolio presentation and lead generation.',
+      'Worked on digital project coordination involving website development and paid marketing activities.',
     contribution:
-      'Coordinated SEO, Meta Ads campaign alignment, and website updates to support consistent brand presentation.',
-    technologies: ['WordPress', 'Meta Business Suite', 'GA4', 'SEO'],
+      'Coordinated website development, Meta and Instagram Ads, lead quality monitoring, and client approvals.',
+    technologies: ['WordPress', 'Meta & Instagram Ads', 'Lead Quality', 'Client Approvals'],
     accentGradient: 'from-violet-500/20 via-indigo-500/10 to-transparent',
     caseStudy: {
       context:
-        'A design studio looking to strengthen its digital footprint and maintain steady lead quality through coordinated web and marketing efforts.',
+        'Worked on digital project coordination involving website development and paid marketing activities.',
       coordinationScope: [
-        'Aligned creative/marketing deliverables with Meta Ads coordination.',
-        'Tracked lead quality and landing page readiness with the team.',
-        'Maintained regular reporting and client status communication.',
+        'Website development coordination.',
+        'Meta and Instagram Ads coordination.',
+        'Lead quality monitoring.',
+        'Client communication and approvals.',
+        'Marketing campaign follow-ups.',
       ],
       executionFocus:
-        'Connected marketing objectives with timely web updates and structured reporting.',
+        'Aligned paid marketing campaigns with website readiness and structured client approval loops.',
     },
   },
   {
     id: 'boundless-care-inc',
     name: 'Boundless Care Inc.',
-    industry: 'Nonprofit / Care Services',
-    category: 'Nonprofit',
+    industry: 'Healthcare',
+    category: 'Healthcare',
     overview:
-      'Web and digital operations coordination for a care-focused organization, ensuring clear service communication and reliable site updates.',
+      'Contributed to healthcare website design coordination and visual content requirements.',
     contribution:
-      'Coordinated requirement gathering, content structuring, and ongoing website maintenance tasks.',
-    technologies: ['WordPress', 'Google Workspace', 'GSC', 'Documentation'],
+      'Coordinated homepage design, healthcare banner requirements, brand consistency, and design feedback.',
+    technologies: ['Web Design Coordination', 'Brand Consistency', 'Visual Content'],
     accentGradient: 'from-indigo-500/20 via-violet-500/10 to-transparent',
     caseStudy: {
       context:
-        'A care organization requiring dependable digital coordination to keep community and service information up to date.',
+        'Contributed to healthcare website design coordination and visual content requirements.',
       coordinationScope: [
-        'Documented client requests and translated them into clear developer tasks.',
-        'Coordinated QA checks across desktop and mobile views.',
-        'Tracked ongoing maintenance and SEO health.',
+        'Homepage design coordination.',
+        'Healthcare banner requirements.',
+        'Brand consistency.',
+        'Design feedback and review.',
+        'Website content and visual coordination.',
       ],
       executionFocus:
-        'Delivered structured, reliable coordination with clear documentation at every step.',
+        'Kept visual design iterations aligned with healthcare brand consistency.',
     },
   },
   {
     id: '2b2',
     name: '2B2',
-    industry: 'Digital / Business',
-    category: 'Marketing',
+    industry: 'Nonprofit',
+    category: 'Nonprofit',
     overview:
-      'Cross-functional project coordination supporting digital presence, campaign execution, and structured reporting.',
+      'Contributed to website completion coordination and planning for additional website functionalities.',
     contribution:
-      'Managed timelines, team handoffs, and client communication across web and marketing deliverables.',
-    technologies: ['WordPress', 'GA4', 'Keyword Research', 'Google Sheets'],
+      'Coordinated website completion, third-party integration follow-ups, merchandise planning, and SEO initiation.',
+    technologies: ['Website Coordination', 'Third-Party Integrations', 'SEO Initiation'],
     accentGradient: 'from-cyan-500/20 via-violet-500/10 to-transparent',
     caseStudy: {
       context:
-        'A business client requiring coordinated execution across website improvements and digital marketing.',
+        'Contributed to website completion coordination and planning for additional website functionalities.',
       coordinationScope: [
-        'Tracked weekly deliverables and coordinated between SEO and web teams.',
-        'Prepared structured progress updates and action items for client calls.',
-        'Monitored analytics setup and reporting accuracy.',
+        'Website project coordination.',
+        'Third-party integration follow-ups.',
+        'Merchandise planning.',
+        'SEO initiation coordination.',
+        'Client communication and requirements.',
       ],
       executionFocus:
-        'Kept multi-team workflows organized and transparent for both internal teams and the client.',
+        'Tracked multi-part deliverables and third-party integration follow-ups to completion.',
     },
   },
   {
@@ -153,67 +138,70 @@ export const projectsData                = [
     industry: 'Healthcare',
     category: 'Healthcare',
     overview:
-      'Healthcare digital coordination focused on local search visibility, Google Business Profile optimization, and website reliability.',
+      'Contributed to healthcare SEO planning and website content-related requirements.',
     contribution:
-      'Coordinated SEO, Google Business Profile updates, and website task tracking with internal specialists.',
-    technologies: ['WordPress', 'Google Business Profile', 'SEO', 'GSC'],
+      'Coordinated healthcare SEO, ethical healthcare advertising considerations, keyword research, and content planning.',
+    technologies: ['Healthcare SEO', 'Keyword Research', 'Content Planning'],
     accentGradient: 'from-indigo-500/20 via-cyan-500/10 to-transparent',
     caseStudy: {
       context:
-        'An eye care provider needing consistent local search presence and accurate patient-facing information online.',
+        'Contributed to healthcare SEO planning and website content-related requirements.',
       coordinationScope: [
-        'Coordinated Google Business Profile updates and local SEO deliverables.',
-        'Managed website content updates and technical SEO checklists.',
-        'Tracked performance metrics via Google Search Console and GA4.',
+        'Healthcare SEO coordination.',
+        'Ethical healthcare advertising considerations.',
+        'Website content planning.',
+        'Keyword research.',
+        'SEO implementation coordination.',
       ],
       executionFocus:
-        'Ensured healthcare service details remained accurate and discoverable across search channels.',
+        'Balanced healthcare SEO goals with ethical advertising and content standards.',
     },
   },
   {
     id: 'atamit-driving-school',
     name: 'ATAMIT Driving School',
-    industry: 'Education / Training',
+    industry: 'Education & Driving Training',
     category: 'Other',
     overview:
-      'Digital project coordination for a driving school, aligning website usability, local SEO, and lead tracking.',
+      'Contributed to digital marketing planning and target audience-related project requirements.',
     contribution:
-      'Coordinated website enhancements, keyword research alignment, and client reporting.',
-    technologies: ['WordPress', 'SEO', 'Google Business Profile', 'GA4'],
+      'Coordinated location-based marketing planning, target audience identification, and website requirements.',
+    technologies: ['Digital Marketing', 'Location-Based Planning', 'Website Requirements'],
     accentGradient: 'from-violet-500/20 via-cyan-500/10 to-transparent',
     caseStudy: {
       context:
-        'A training institute looking to improve local visibility and streamline how prospective students find course information.',
+        'Contributed to digital marketing planning and target audience-related project requirements.',
       coordinationScope: [
-        'Coordinated page updates for course details and inquiry flows.',
-        'Aligned local SEO and keyword research tasks with the marketing team.',
-        'Maintained structured tracking sheets for deliverables and timelines.',
+        'Location-based marketing planning.',
+        'Target audience identification.',
+        'Digital marketing coordination.',
+        'Website-related requirements.',
       ],
       executionFocus:
-        'Provided clear coordination from requirement intake to live deployment.',
+        'Connected local audience targeting with clear website and marketing execution.',
     },
   },
   {
     id: 'kif-basant-betons',
     name: 'KIF / Basant Betons',
-    industry: 'Industrial / Manufacturing',
+    industry: 'Construction & Building Materials',
     category: 'Other',
     overview:
-      'Project coordination for industrial/manufacturing web presence, structuring product information and digital visibility.',
+      'Contributed to digital project coordination involving construction and building material businesses.',
     contribution:
-      'Coordinated requirement documentation, website development tasks, and SEO alignment.',
-    technologies: ['WordPress', 'HTML/CSS', 'SEO', 'Google Workspace'],
+      'Coordinated website-related requirements, project communication, and content/implementation follow-ups.',
+    technologies: ['Website Requirements', 'Project Communication', 'Implementation'],
     accentGradient: 'from-cyan-500/20 via-indigo-500/10 to-transparent',
     caseStudy: {
       context:
-        'An industrial brand requiring structured digital coordination to present product categories and business capabilities clearly.',
+        'Contributed to digital project coordination involving construction and building material businesses.',
       coordinationScope: [
-        'Organized product and company information for web structuring.',
-        'Coordinated development milestones and QA reviews.',
-        'Tracked SEO implementation and reporting deliverables.',
+        'Website-related requirements.',
+        'Project communication.',
+        'Content and implementation coordination.',
       ],
       executionFocus:
-        'Turned complex industrial requirements into clear, trackable execution steps.',
+        'Turned construction-sector requirements into clear, trackable implementation steps.',
     },
   },
 ];

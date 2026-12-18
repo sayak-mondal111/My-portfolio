@@ -1,44 +1,37 @@
-                               
-                 
-                
-                    
-                 
- 
-
-export const workflowSteps                 = [
+export const workflowSteps = [
   {
     number: '01',
     title: 'Understand',
-    shortDesc: 'Clarify goals, scope, and constraints.',
+    shortDesc: 'Clarify objectives, expectations & scope.',
     detail:
-      'Gather requirements from stakeholders, identify business objectives, and surface technical or timeline constraints early.',
+      'Understand project objectives, client expectations, requirements, and expected deliverables.',
   },
   {
     number: '02',
     title: 'Plan',
-    shortDesc: 'Break work into structured milestones.',
+    shortDesc: 'Break requirements into actionable tasks.',
     detail:
-      'Translate scope into clear tasks, realistic timelines, and defined ownership across design, development, and marketing.',
+      'Break down requirements into actionable tasks, establish priorities, and coordinate project timelines.',
   },
   {
     number: '03',
     title: 'Coordinate',
-    shortDesc: 'Align people, handoffs, and context.',
+    shortDesc: 'Connect clients & execution teams.',
     detail:
-      'Keep developers, designers, SEO specialists, and clients synchronized with clear communication and zero ambiguity.',
+      'Connect clients, developers, designers, SEO specialists, and marketing teams to maintain a smooth workflow.',
   },
   {
     number: '04',
     title: 'Monitor',
-    shortDesc: 'Track progress and resolve blockers.',
+    shortDesc: 'Track progress & resolve dependencies.',
     detail:
-      'Review task statuses, QA deliverables, and catch potential bottlenecks before they impact delivery dates.',
+      'Track project progress, identify dependencies, follow up on pending tasks, and address execution challenges.',
   },
   {
     number: '05',
     title: 'Deliver & Improve',
-    shortDesc: 'Ship reliably and refine the process.',
+    shortDesc: 'Review deliverables & manage approvals.',
     detail:
-      'Ensure smooth handover, document key learnings, and continuously improve workflows for the next cycle.',
+      'Review deliverables, coordinate client feedback, manage approvals, and identify opportunities for improvement.',
   },
 ];

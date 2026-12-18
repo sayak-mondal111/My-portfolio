@@ -1,55 +1,50 @@
-                                           
-                
-                 
- 
-
-                                 
-                  
-               
-               
-                  
-                                               
- 
-
-export const experienceData                   = [
+export const experienceData = [
   {
     company: 'Digital Piloto',
     role: 'Project Coordinator',
-    type: 'Digital Operations & Client Delivery',
+    type: 'Digital Project Management & Operations',
     summary:
-      'Coordinating cross-functional digital projects across web development, SEO, and performance marketing—ensuring clear client communication, structured task tracking, and timely delivery.',
+      'As a Project Coordinator at Digital Piloto, I coordinate digital projects across website development, SEO, and digital marketing—managing communication between clients and internal teams, monitoring progress, tracking deliverables, and keeping execution aligned with client requirements.',
     responsibilities: [
       {
-        title: 'Digital Project Coordination',
-        detail: 'Managing end-to-end project workflows across design, development, and marketing teams.',
+        title: 'Multi-Industry Project Coordination',
+        detail: 'Coordinate multiple digital projects across different industries.',
       },
       {
-        title: 'Client Communication',
-        detail: 'Serving as a structured point of contact for status updates, feedback loops, and alignment.',
+        title: 'Requirement Translation',
+        detail: 'Understand client requirements and translate them into actionable tasks.',
       },
       {
-        title: 'Team Collaboration',
-        detail: 'Facilitating daily coordination between developers, designers, and SEO specialists.',
+        title: 'Cross-Functional Collaboration',
+        detail: 'Collaborate with developers, designers, SEO specialists, and marketing teams.',
       },
       {
-        title: 'Project Tracking',
-        detail: 'Monitoring milestones, deliverables, and task dependencies to prevent bottlenecks.',
+        title: 'Timeline & Milestone Monitoring',
+        detail: 'Monitor project timelines, milestones, and pending deliverables.',
       },
       {
-        title: 'Website Development Coordination',
-        detail: 'Translating client requirements into actionable tasks for WordPress and web builds.',
-      },
-      {
-        title: 'SEO & Marketing Coordination',
-        detail: 'Aligning on-page SEO, Google Business Profile, and Meta Ads deliverables with campaign goals.',
-      },
-      {
-        title: 'Requirement Management',
-        detail: 'Gathering, clarifying, and documenting project scope and change requests.',
+        title: 'Client & Approval Management',
+        detail: 'Manage client communication, feedback, approvals, and access requirements.',
       },
       {
         title: 'Reporting & Documentation',
-        detail: 'Maintaining structured project sheets, meeting notes, and progress reports.',
+        detail: 'Prepare meeting notes, project updates, and status reports.',
+      },
+      {
+        title: 'Web & SEO Coordination',
+        detail: 'Coordinate website development and SEO implementation activities.',
+      },
+      {
+        title: 'Marketing & Lead Quality',
+        detail: 'Monitor digital marketing activities and lead quality.',
+      },
+      {
+        title: 'Dependency & Blocker Follow-Up',
+        detail: 'Identify project dependencies and follow up on potential blockers.',
+      },
+      {
+        title: 'Structured Execution Support',
+        detail: 'Support smooth project execution through structured communication and documentation.',
       },
     ],
   },

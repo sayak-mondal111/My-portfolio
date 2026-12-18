@@ -1,24 +1,18 @@
-                               
-                
-                
-                                                       
- 
-
-export const learningRoadmap                 = [
+export const learningRoadmap = [
   {
-    topic: 'Agile & Scrum',
+    topic: 'Agile Project Management',
     focus: 'Iterative sprint planning, backlog refinement, and adaptive delivery.',
     category: 'Methodology',
   },
   {
-    topic: 'Jira',
-    focus: 'Advanced workflow configuration, issue tracking, and sprint boards.',
-    category: 'Operations',
+    topic: 'Scrum Framework',
+    focus: 'Sprint ceremonies, velocity tracking, and cross-functional team alignment.',
+    category: 'Methodology',
   },
   {
-    topic: 'Project Management',
-    focus: 'Structured risk management, resource alignment, and stakeholder reporting.',
-    category: 'Methodology',
+    topic: 'Jira Project Management',
+    focus: 'Workflow configuration, issue tracking, and sprint boards.',
+    category: 'Operations',
   },
   {
     topic: 'PMO Operations',
@@ -26,18 +20,23 @@ export const learningRoadmap                 = [
     category: 'Operations',
   },
   {
-    topic: 'API Integration',
-    focus: 'Understanding REST APIs, webhooks, and data flow between tools.',
+    topic: 'Stakeholder Management',
+    focus: 'Structured communication, expectation alignment, and approval workflows.',
+    category: 'Methodology',
+  },
+  {
+    topic: 'Technical Project Management',
+    focus: 'Bridging engineering architecture decisions with business delivery goals.',
+    category: 'Methodology',
+  },
+  {
+    topic: 'API Integration & Automation',
+    focus: 'Understanding REST APIs, webhooks, and workflow automation between tools.',
     category: 'Technical',
   },
   {
     topic: 'WordPress & PHP',
     focus: 'Deeper technical fluency in CMS architecture, themes, and custom hooks.',
     category: 'Technical',
-  },
-  {
-    topic: 'Technical Project Management',
-    focus: 'Bridging engineering architecture decisions with business delivery goals.',
-    category: 'Methodology',
   },
 ];

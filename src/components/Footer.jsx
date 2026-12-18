@@ -14,7 +14,10 @@ export function Footer({ data }) {
           <p className="text-sm font-bold tracking-[0.14em] text-[#F8FAFC]">
             SAYAK MONDAL
           </p>
-          <p className="mt-1.5 text-sm text-[#94A3B8]">
+          <p className="mt-1 text-xs text-[#94A3B8]">
+            Project Coordinator | Digital Project Management | Technical Project Coordination
+          </p>
+          <p className="mt-1 text-xs text-[#94A3B8]/80">
             Connecting People, Processes &amp; Technology.
           </p>
         </div>
