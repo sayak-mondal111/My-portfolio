@@ -23,6 +23,7 @@ export function ProjectsSection({ customProjects = [] }) {
       'Coordinated project milestones, stakeholder communication, and cross-team delivery.',
     technologies: p.technologies || ['WordPress', 'SEO', 'Project Coordination'],
     accentGradient: p.accentGradient || 'from-indigo-500/20 via-cyan-500/10 to-transparent',
+    mediaUrl: p.mediaUrl || '',
     caseStudy: p.caseStudy || {
       context: p.overview || 'Digital project coordination and delivery.',
       coordinationScope: [
@@ -129,17 +130,25 @@ export function ProjectsSection({ customProjects = [] }) {
                           </h3>
                         </div>
 
-                        {/* Center Collector Emblem */}
+                        {/* Center Collector Emblem / Website Logo */}
                         <div className="relative z-10 pl-2.5 flex items-center justify-center my-auto">
-                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-[#725CFF]/40 bg-[#080B16]/60 flex items-center justify-center shadow-[0_0_24px_rgba(114,92,255,0.2)] group-hover:border-[#20D9E8]/60 group-hover:scale-105 transition-all">
-                            <span className="text-sm sm:text-base font-mono font-bold tracking-wider text-[#F5F7FF]/90">
-                              {project.name
-                                .split(' ')
-                                .map((w) => w[0])
-                                .join('')
-                                .slice(0, 2)
-                                .toUpperCase()}
-                            </span>
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-[#725CFF]/40 bg-[#080B16]/75 flex items-center justify-center overflow-hidden shadow-[0_0_24px_rgba(114,92,255,0.2)] group-hover:border-[#20D9E8]/60 group-hover:scale-105 transition-all">
+                            {project.mediaUrl ? (
+                              <img
+                                src={project.mediaUrl}
+                                alt={`${project.name} logo`}
+                                className="w-full h-full object-contain p-2.5"
+                              />
+                            ) : (
+                              <span className="text-sm sm:text-base font-mono font-bold tracking-wider text-[#F5F7FF]/90">
+                                {project.name
+                                  .split(' ')
+                                  .map((w) => w[0])
+                                  .join('')
+                                  .slice(0, 2)
+                                  .toUpperCase()}
+                              </span>
+                            )}
                           </div>
                         </div>
 
