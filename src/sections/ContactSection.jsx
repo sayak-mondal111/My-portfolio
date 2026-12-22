@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Download, Send } from 'lucide-react';
 import { LinkedinIcon, GithubIcon } from '../components/SocialIcons';
 import { SectionHeader } from '../components/SectionHeader';
-import { Globe3D } from '../components/Globe3D';
+
+const Globe3D = lazy(() =>
+  import('../components/Globe3D').then((m) => ({ default: m.Globe3D }))
+);
 
 export function ContactSection({ data }) {
   const contactEmail = data?.email || 'sayak.mondal@example.com';
@@ -13,6 +16,24 @@ export function ContactSection({ data }) {
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [showGlobe, setShowGlobe] = useState(false);
+  const globeTriggerRef = useRef(null);
+
+  useEffect(() => {
+    const el = globeTriggerRef.current;
+    if (!el || showGlobe) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShowGlobe(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [showGlobe]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -120,7 +141,21 @@ export function ContactSection({ data }) {
               </div>
             </a>
 
-            <Globe3D />
+            <div ref={globeTriggerRef} className="min-h-[300px]">
+              {showGlobe ? (
+                <Suspense
+                  fallback={
+                    <div className="h-[300px] rounded-2xl border border-slate-400/15 bg-[#121A2B]/60 flex items-center justify-center text-xs font-mono text-[#94A3B8]">
+                      Loading 3D Globe...
+                    </div>
+                  }
+                >
+                  <Globe3D />
+                </Suspense>
+              ) : (
+                <div className="h-[300px] rounded-2xl border border-slate-400/15 bg-[#121A2B]/40" />
+              )}
+            </div>
           </motion.div>
 
           {/* Right: Contact Form */}

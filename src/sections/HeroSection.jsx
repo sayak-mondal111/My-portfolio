@@ -251,6 +251,8 @@ export function HeroSection({ data }) {
                         <img
                           src={data.mediaUrl}
                           alt="Sayak Mondal"
+                          fetchPriority="high"
+                          decoding="async"
                           className="h-full w-full object-cover"
                         />
                       )

@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { RobotBackground } from './components/RobotBackground';
 import { AuroraCursor } from './components/AuroraCursor';
 import { KineticMarquee } from './components/KineticMarquee';
 import { Navbar } from './components/Navbar';
@@ -15,27 +13,47 @@ import { OperationalPlaybookSection } from './sections/OperationalPlaybookSectio
 import { WorkflowSection } from './sections/WorkflowSection';
 import { LearningSection } from './sections/LearningSection';
 import { ContactSection } from './sections/ContactSection';
-import { AdminPage } from './pages/AdminPage';
 import defaultPortfolio from '../server/data/portfolio.json';
 
+// Code-split heavy Three.js background and Admin CMS out of the initial critical bundle
+const RobotBackground = lazy(() =>
+  import('./components/RobotBackground').then((m) => ({ default: m.RobotBackground }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+
 function PortfolioHome({ data }) {
+  const [mount3D, setMount3D] = useState(false);
+
+  useEffect(() => {
+    // Defer 3D background until after initial paint / idle time for fast FCP & LCP
+    const win = window;
+    if ('requestIdleCallback' in win) {
+      const id = win.requestIdleCallback(() => setMount3D(true), { timeout: 1200 });
+      return () => win.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(() => setMount3D(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#080B14] text-[#F8FAFC] selection:bg-[#6366F1]/30 relative">
-      <RobotBackground />
+      {mount3D && (
+        <Suspense fallback={null}>
+          <RobotBackground />
+        </Suspense>
+      )}
       <AuroraCursor />
 
-      {/* Breathing ambient background orbs */}
-      <motion.div
+      {/* Lightweight static GPU-free ambient glows (replaces costly animated blur-140px layers) */}
+      <div
         aria-hidden="true"
-        animate={{ x: [0, 30, 0], y: [0, -25, 0], scale: [1, 1.08, 1] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none fixed top-1/4 left-1/4 w-[420px] h-[420px] rounded-full bg-[#6366F1]/8 blur-[140px] -z-10"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ x: [0, -30, 0], y: [0, 25, 0], scale: [1, 1.1, 1] }}
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none fixed bottom-1/4 right-1/4 w-[380px] h-[380px] rounded-full bg-[#06B6D4]/8 blur-[140px] -z-10"
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            'radial-gradient(650px circle at 20% 22%, rgba(114, 92, 255, 0.12), transparent 60%), radial-gradient(600px circle at 82% 72%, rgba(32, 217, 232, 0.1), transparent 60%)',
+        }}
       />
 
       <Navbar />
@@ -76,7 +94,17 @@ export function App() {
         <Route path="/" element={<PortfolioHome data={portfolioData} />} />
         <Route
           path="/admin"
-          element={<AdminPage data={portfolioData} onSave={setPortfolioData} />}
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-[#080B16] text-[#94A3B8] flex items-center justify-center font-mono text-sm">
+                  Loading Admin CMS...
+                </div>
+              }
+            >
+              <AdminPage data={portfolioData} onSave={setPortfolioData} />
+            </Suspense>
+          }
         />
       </Routes>
     </BrowserRouter>

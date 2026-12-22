@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Layers, Compass } from 'lucide-react';
 import { SectionHeader } from '../components/SectionHeader';
@@ -8,62 +8,146 @@ import {
   projectCategories,
 } from '../data/projects';
 
+const RING_DEGS = [0, 60, -60];
+
 export function ProjectsSection({ customProjects = [] }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeProject, setActiveProject] = useState(null);
 
-  const normalizedCustom = (customProjects || []).map((p) => ({
-    id: p.id || `custom-${p.name}`,
-    name: p.name || 'Untitled Project',
-    industry: p.industry || 'Digital',
-    category: p.category || 'Other',
-    overview: p.overview || 'Digital project coordination and structured execution.',
-    contribution:
-      p.contribution ||
-      'Coordinated project milestones, stakeholder communication, and cross-team delivery.',
-    technologies: p.technologies || ['WordPress', 'SEO', 'Project Coordination'],
-    accentGradient: p.accentGradient || 'from-indigo-500/20 via-cyan-500/10 to-transparent',
-    mediaUrl: p.mediaUrl || '',
-    caseStudy: p.caseStudy || {
-      context: p.overview || 'Digital project coordination and delivery.',
-      coordinationScope: [
-        'Structured requirement gathering and task breakdown.',
-        'Coordinated cross-functional team handoffs and timelines.',
-        'Maintained client communication and quality checks.',
-      ],
-      executionFocus: 'Delivered structured coordination from kickoff to launch.',
-    },
-  }));
+  const allProjects = useMemo(() => {
+    const normalizedCustom = (customProjects || []).map((p) => ({
+      id: p.id || `custom-${p.name}`,
+      name: p.name || 'Untitled Project',
+      industry: p.industry || 'Digital',
+      category: p.category || 'Other',
+      overview: p.overview || 'Digital project coordination and structured execution.',
+      contribution:
+        p.contribution ||
+        'Coordinated project milestones, stakeholder communication, and cross-team delivery.',
+      technologies: p.technologies || ['WordPress', 'SEO', 'Project Coordination'],
+      accentGradient: p.accentGradient || 'from-indigo-500/20 via-cyan-500/10 to-transparent',
+      mediaUrl: p.mediaUrl || '',
+      caseStudy: p.caseStudy || {
+        context: p.overview || 'Digital project coordination and delivery.',
+        coordinationScope: [
+          'Structured requirement gathering and task breakdown.',
+          'Coordinated cross-functional team handoffs and timelines.',
+          'Maintained client communication and quality checks.',
+        ],
+        executionFocus: 'Delivered structured coordination from kickoff to launch.',
+      },
+    }));
+    return [...normalizedCustom, ...projectsData];
+  }, [customProjects]);
 
-  const allProjects = [...normalizedCustom, ...projectsData];
+  const filteredProjects = useMemo(
+    () =>
+      selectedCategory === 'All'
+        ? allProjects
+        : allProjects.filter((p) => p.category === selectedCategory),
+    [selectedCategory, allProjects]
+  );
 
-  const filteredProjects =
-    selectedCategory === 'All'
-      ? allProjects
-      : allProjects.filter((p) => p.category === selectedCategory);
-
-  const [selectedId, setSelectedId] = useState(allProjects[0]?.id);
-  const [isOrbitPaused, setIsOrbitPaused] = useState(false);
-  const [orbitTime, setOrbitTime] = useState(0);
-
-  useEffect(() => {
-    if (isOrbitPaused) return;
-    let rafId;
-    let last = performance.now();
-    const tick = (now) => {
-      const dt = (now - last) / 1000;
-      last = now;
-      setOrbitTime((prev) => prev + dt * 0.45);
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isOrbitPaused]);
+  const [selectedId, setSelectedId] = useState(() => allProjects[0]?.id);
   const spotlightProject =
     filteredProjects.find((p) => p.id === selectedId) || filteredProjects[0];
 
+  const sectionRef = useRef(null);
+  const nodeRefs = useRef([]);
+  const isPausedRef = useRef(false);
+  const isVisibleRef = useRef(false);
+  const orbitTimeRef = useRef(0);
+  const selectedIdRef = useRef(spotlightProject?.id);
+  const projectsRef = useRef(filteredProjects);
+
+  selectedIdRef.current = spotlightProject?.id;
+  projectsRef.current = filteredProjects;
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const applyPositions = (t) => {
+      const list = projectsRef.current;
+      const total = list.length;
+      const rx = 45;
+      const ry = 23;
+
+      for (let idx = 0; idx < total; idx++) {
+        const el = nodeRefs.current[idx];
+        const project = list[idx];
+        if (!el || !project) continue;
+
+        const ringIndex = idx % 3;
+        const ringRad = (RING_DEGS[ringIndex] * Math.PI) / 180;
+        const nodesInThisRing = Math.ceil((total - ringIndex) / 3);
+        const posInRing = Math.floor(idx / 3);
+        const ringOffset = ringIndex * 0.7;
+
+        const theta =
+          t * (ringIndex === 1 ? -0.85 : 1) +
+          ringOffset +
+          (posInRing / Math.max(nodesInThisRing, 1)) * Math.PI * 2;
+
+        const ex = rx * Math.cos(theta);
+        const ey = ry * Math.sin(theta);
+        const left = 50 + ex * Math.cos(ringRad) - ey * Math.sin(ringRad);
+        const top = 50 + ex * Math.sin(ringRad) + ey * Math.cos(ringRad);
+
+        const isSelected = selectedIdRef.current === project.id;
+        const depth = Math.sin(theta);
+        const depthScale = isSelected ? 1.18 : 0.78 + (depth + 1) * 0.19;
+        const depthOpacity = isSelected ? 1 : 0.52 + (depth + 1) * 0.24;
+        const zIndex = isSelected ? 40 : depth >= 0 ? 30 : 10;
+
+        el.style.left = `${left}%`;
+        el.style.top = `${top}%`;
+        el.style.zIndex = String(zIndex);
+        el.style.opacity = String(depthOpacity);
+        el.style.transform = `translate(-50%, -50%) scale(${depthScale})`;
+      }
+    };
+
+    // Place nodes immediately on mount/update
+    applyPositions(orbitTimeRef.current);
+
+    let rafId = null;
+    let last = performance.now();
+
+    const tick = (now) => {
+      if (!isVisibleRef.current || document.hidden) {
+        rafId = null;
+        return;
+      }
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (!isPausedRef.current) {
+        orbitTimeRef.current += dt * 0.45;
+      }
+      applyPositions(orbitTimeRef.current);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting && rafId === null) {
+          last = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: '100px' }
+    );
+    observer.observe(section);
+
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [filteredProjects, selectedId]);
+
   return (
-    <section id="projects" className="py-24 px-4 sm:px-6 relative">
+    <section ref={sectionRef} id="projects" className="py-24 px-4 sm:px-6 relative">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           label="Execution Constellation"
@@ -101,12 +185,16 @@ export function ProjectsSection({ customProjects = [] }) {
           {/* Left: Orbital Constellation Map */}
           <div className="lg:col-span-7 flex items-center justify-center">
             <div
-              onMouseEnter={() => setIsOrbitPaused(true)}
-              onMouseLeave={() => setIsOrbitPaused(false)}
+              onMouseEnter={() => {
+                isPausedRef.current = true;
+              }}
+              onMouseLeave={() => {
+                isPausedRef.current = false;
+              }}
               className="relative w-[330px] h-[330px] sm:w-[460px] sm:h-[460px] flex items-center justify-center"
             >
               {/* 3 Tilted Glowing Atom Elliptical Rings */}
-              {[0, 60, -60].map((deg, ringIdx) => (
+              {RING_DEGS.map((deg, ringIdx) => (
                 <div
                   key={deg}
                   aria-hidden="true"
@@ -132,55 +220,32 @@ export function ProjectsSection({ customProjects = [] }) {
                 <span className="text-[9px] font-mono text-[#94A3B8]">Hub</span>
               </div>
 
-              {/* Project Nodes Moving in True 3D Depth Along the 3 Tilted Atom Rings */}
+              {/* Project Nodes Moving in True 3D Depth (zero React re-renders via direct ref updates) */}
               <div className="absolute inset-0 pointer-events-none">
                 {filteredProjects.map((project, idx) => {
-                  const ringDegs = [0, 60, -60];
-                  const ringIndex = idx % 3;
-                  const ringDeg = ringDegs[ringIndex];
-                  const ringRad = (ringDeg * Math.PI) / 180;
-                  const nodesInThisRing = Math.ceil((filteredProjects.length - ringIndex) / 3);
-                  const posInRing = Math.floor(idx / 3);
-
-                  const rx = 45; // % width radius matching w-[90%]
-                  const ry = 23; // % height radius matching h-[46%]
-                  const ringOffset = ringIndex * 0.7;
-                  const theta =
-                    orbitTime * (ringIndex === 1 ? -0.85 : 1) +
-                    ringOffset +
-                    (posInRing / Math.max(nodesInThisRing, 1)) * Math.PI * 2;
-
-                  const ex = rx * Math.cos(theta);
-                  const ey = ry * Math.sin(theta);
-                  const left = `${50 + ex * Math.cos(ringRad) - ey * Math.sin(ringRad)}%`;
-                  const top = `${50 + ex * Math.sin(ringRad) + ey * Math.cos(ringRad)}%`;
                   const isSelected = spotlightProject?.id === project.id;
-
-                  // True 3D z-depth: sin(theta) in [-1, 1]
-                  const depth = Math.sin(theta); // -1 = behind hub, +1 = in front of hub
-                  const depthScale = isSelected ? 1.18 : 0.78 + (depth + 1) * 0.19;
-                  const depthOpacity = isSelected ? 1 : 0.52 + (depth + 1) * 0.24;
-                  const zIndex = isSelected ? 40 : depth >= 0 ? 30 : 10;
 
                   return (
                     <button
                       key={project.id}
+                      ref={(el) => {
+                        nodeRefs.current[idx] = el;
+                      }}
                       type="button"
                       onMouseEnter={() => setSelectedId(project.id)}
                       onClick={() => setSelectedId(project.id)}
                       style={{
-                        left,
-                        top,
-                        zIndex,
-                        opacity: depthOpacity,
-                        transform: `translate(-50%, -50%) scale(${depthScale})`,
+                        left: '50%',
+                        top: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        willChange: 'transform, left, top, opacity',
                       }}
-                      className="pointer-events-auto absolute group flex flex-col items-center focus:outline-none transition-[opacity,filter] duration-150"
+                      className="pointer-events-auto absolute group flex flex-col items-center focus:outline-none"
                     >
                       <div
-                        className={`w-11 h-11 sm:w-13 sm:h-13 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-300 ${
+                        className={`w-11 h-11 sm:w-13 sm:h-13 rounded-full border flex items-center justify-center overflow-hidden transition-colors duration-200 ${
                           isSelected
-                            ? 'border-[#20D9E8] bg-[#121A2B] shadow-[0_0_25px_rgba(32,217,232,0.65)] scale-110'
+                            ? 'border-[#20D9E8] bg-[#121A2B] shadow-[0_0_25px_rgba(32,217,232,0.65)]'
                             : 'border-slate-400/25 bg-[#080B16]/90 hover:border-[#725CFF]/70'
                         }`}
                       >
@@ -188,6 +253,8 @@ export function ProjectsSection({ customProjects = [] }) {
                           <img
                             src={project.mediaUrl}
                             alt={project.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-contain p-1.5"
                           />
                         ) : (
@@ -239,6 +306,8 @@ export function ProjectsSection({ customProjects = [] }) {
                       <img
                         src={spotlightProject.mediaUrl}
                         alt={spotlightProject.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-8 w-8 rounded-full object-contain bg-[#080B16] p-1 border border-slate-400/20"
                       />
                     )}
