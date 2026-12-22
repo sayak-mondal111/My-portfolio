@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Mail, Download, Send } from 'lucide-react';
 import { LinkedinIcon, GithubIcon } from '../components/SocialIcons';
 import { SectionHeader } from '../components/SectionHeader';
+import { Globe3D } from '../components/Globe3D';
 
 export function ContactSection({ data }) {
   const contactEmail = data?.email || 'sayak.mondal@example.com';
@@ -102,7 +103,8 @@ export function ContactSection({ data }) {
             </a>
 
             <a
-              href={`mailto:${contactEmail}?subject=Resume%20Request`}
+              href={data?.resumeUrl || `mailto:${contactEmail}?subject=Resume%20Request`}
+              download={data?.resumeUrl ? 'Sayak_Mondal_Resume.pdf' : undefined}
               className="flex items-center gap-4 rounded-2xl border border-[#6366F1]/30 bg-gradient-to-r from-[#6366F1]/10 to-[#06B6D4]/10 p-5 hover:border-[#06B6D4]/60 transition-all"
             >
               <div className="rounded-xl bg-[#06B6D4]/20 p-3 text-[#06B6D4]">
@@ -117,6 +119,8 @@ export function ContactSection({ data }) {
                 </p>
               </div>
             </a>
+
+            <Globe3D />
           </motion.div>
 
           {/* Right: Contact Form */}

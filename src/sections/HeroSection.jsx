@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowRight,
@@ -7,6 +8,7 @@ import {
   GitBranch,
   Clock,
   Sparkles,
+  RotateCw,
 } from 'lucide-react';
 import { LinkedinIcon, GithubIcon } from '../components/SocialIcons';
 
@@ -14,10 +16,18 @@ export function HeroSection({ data }) {
   const email = data?.email || 'sayak.mondal@example.com';
   const linkedin = data?.linkedin || 'https://www.linkedin.com';
   const github = data?.github || 'https://github.com';
+  const [isFlipped, setIsFlipped] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [8, -8]), { stiffness: 180, damping: 20 });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-8, 8]), { stiffness: 180, damping: 20 });
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, -10]), { stiffness: 180, damping: 20 });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-10, 10]), { stiffness: 180, damping: 20 });
+  const sheenX = useSpring(useTransform(mouseX, [-0.5, 0.5], [0, 100]), { stiffness: 180, damping: 22 });
+  const sheenY = useSpring(useTransform(mouseY, [-0.5, 0.5], [0, 100]), { stiffness: 180, damping: 22 });
+  const sheenBg = useTransform(
+    [sheenX, sheenY],
+    ([x, y]) =>
+      `radial-gradient(360px circle at ${x}% ${y}%, rgba(32, 217, 232, 0.16), rgba(114, 92, 255, 0.06) 45%, transparent 72%)`
+  );
 
   const handleCardMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -187,58 +197,168 @@ export function HeroSection({ data }) {
               className="absolute -inset-6 rounded-full border border-dashed border-[#6366F1]/20 -z-10 hidden sm:block"
             />
 
-            {/* Main Portrait Placeholder Card */}
-            <div className="relative rounded-2xl border border-slate-400/20 bg-[#111827]/95 backdrop-blur-xl p-6 shadow-[0_24px_70px_rgba(0,0,0,0.6)]">
-              <div className="aspect-[4/4.3] rounded-xl bg-gradient-to-br from-[#0D1220] via-[#131B2E] to-[#080B14] border border-slate-400/15 flex flex-col items-center justify-center relative overflow-hidden">
-                {data?.mediaUrl ? (
-                  /\.(mp4|webm|ogg)(\?.*)?$/i.test(data.mediaUrl) ? (
-                    <video
-                      src={data.mediaUrl}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src={data.mediaUrl}
-                      alt="Sayak Mondal"
-                      className="h-full w-full object-cover"
-                    />
-                  )
-                ) : (
-                  <>
-                    <div className="absolute inset-0 bg-grid-pattern opacity-45" />
-                    <div
-                      aria-hidden="true"
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-[#6366F1]/15 blur-2xl"
-                    />
-                    <div className="relative z-10 flex flex-col items-center text-center px-6">
-                      <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[#6366F1]/35 via-[#A78BFA]/25 to-[#06B6D4]/35 border border-[#A78BFA]/50 flex items-center justify-center shadow-[0_0_40px_rgba(99,102,241,0.35)]">
-                        <span className="text-3xl font-extrabold tracking-wider text-[#F8FAFC]">
-                          SM
-                        </span>
-                      </div>
-                      <p className="mt-5 text-base font-bold text-[#F8FAFC] tracking-wide">
-                        Sayak Mondal
-                      </p>
-                      <p className="mt-1 text-xs font-mono text-[#06B6D4]">
-                        Digital Operations &amp; Project Coordination
-                      </p>
-                    </div>
-                  </>
-                )}
+            {/* Flippable 3D Digital ID / Lanyard Badge Card */}
+            <div
+              onClick={() => setIsFlipped((prev) => !prev)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIsFlipped((prev) => !prev);
+                }
+              }}
+              aria-label="Flip 3D Digital ID Badge"
+              className="relative cursor-pointer select-none focus:outline-none"
+              style={{ perspective: 1400 }}
+            >
+              {/* Lanyard Clip Notch */}
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-[-10px] relative z-20 w-16 h-5 rounded-t-xl border border-b-0 border-slate-400/25 bg-[#0D1220] flex items-center justify-center shadow-lg"
+              >
+                <div className="w-8 h-1.5 rounded-full bg-[#080B16] border border-slate-400/30" />
               </div>
 
-              {/* Workflow connection line */}
-              <div className="mt-4 flex items-center justify-between text-xs text-[#94A3B8] font-mono">
-                <span className="flex items-center gap-1.5">
-                  <GitBranch className="w-3.5 h-3.5 text-[#6366F1]" />
-                  Scope → Plan → Deliver
-                </span>
-                <span className="text-[#06B6D4]">Active</span>
-              </div>
+              <motion.div
+                animate={{ rotateY: isFlipped ? 180 : 0 }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className="relative w-full"
+              >
+                {/* FRONT FACE */}
+                <div
+                  style={{ backfaceVisibility: 'hidden' }}
+                  className="relative overflow-hidden rounded-2xl border border-slate-400/20 bg-[#111827]/95 backdrop-blur-xl p-6 shadow-[0_24px_70px_rgba(0,0,0,0.6)]"
+                >
+                  <motion.div
+                    aria-hidden="true"
+                    style={{ background: sheenBg }}
+                    className="pointer-events-none absolute inset-0 z-10"
+                  />
+                  <div className="aspect-[4/4.3] rounded-xl bg-gradient-to-br from-[#0D1220] via-[#131B2E] to-[#080B14] border border-slate-400/15 flex flex-col items-center justify-center relative overflow-hidden">
+                    {data?.mediaUrl ? (
+                      /\.(mp4|webm|ogg)(\?.*)?$/i.test(data.mediaUrl) ? (
+                        <video
+                          src={data.mediaUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={data.mediaUrl}
+                          alt="Sayak Mondal"
+                          className="h-full w-full object-cover"
+                        />
+                      )
+                    ) : (
+                      <>
+                        <div className="absolute inset-0 bg-grid-pattern opacity-45" />
+                        <div
+                          aria-hidden="true"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-[#725CFF]/20 blur-2xl"
+                        />
+                        <div className="relative z-10 flex flex-col items-center text-center px-6">
+                          <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[#725CFF]/35 via-[#A78BFA]/25 to-[#20D9E8]/35 border border-[#A78BFA]/50 flex items-center justify-center shadow-[0_0_40px_rgba(114,92,255,0.35)]">
+                            <span className="text-3xl font-extrabold tracking-wider text-[#F5F7FF]">
+                              SM
+                            </span>
+                          </div>
+                          <p className="mt-5 text-base font-bold text-[#F5F7FF] tracking-wide">
+                            Sayak Mondal
+                          </p>
+                          <p className="mt-1 text-xs font-mono text-[#20D9E8]">
+                            Digital Operations &amp; Project Coordination
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between text-xs text-[#94A3B8] font-mono">
+                    <span className="flex items-center gap-1.5">
+                      <GitBranch className="w-3.5 h-3.5 text-[#725CFF]" />
+                      Scope → Plan → Deliver
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#20D9E8]">
+                      <RotateCw className="w-3 h-3" /> Flip ID
+                    </span>
+                  </div>
+                </div>
+
+                {/* BACK FACE */}
+                <div
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    transform: 'rotateY(180deg)',
+                  }}
+                  className="absolute inset-0 overflow-hidden rounded-2xl border border-[#20D9E8]/35 bg-gradient-to-br from-[#121A2B] via-[#0D1322] to-[#080B16] backdrop-blur-xl p-6 shadow-[0_24px_70px_rgba(0,0,0,0.65)] flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between border-b border-slate-400/15 pb-3">
+                      <div>
+                        <p className="text-[10px] font-mono uppercase tracking-widest text-[#20D9E8]">
+                          Digital ID · Pass
+                        </p>
+                        <p className="text-lg font-bold text-[#F5F7FF] mt-0.5">
+                          Sayak Mondal
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-[#20D9E8]/30 bg-[#20D9E8]/10 px-2.5 py-1 text-[10px] font-mono text-[#20D9E8]">
+                        VERIFIED
+                      </span>
+                    </div>
+
+                    <div className="mt-4 space-y-2.5 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-[#94A3B8]">Role</span>
+                        <span className="text-[#F5F7FF] font-medium">Project Coordinator</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#94A3B8]">Organization</span>
+                        <span className="text-[#F5F7FF] font-medium">Digital Piloto</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#94A3B8]">Focus</span>
+                        <span className="text-[#20D9E8] font-mono">Web · SEO · Agile</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-[#725CFF] mb-2">
+                        Core Capabilities
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          'Jira',
+                          'Agile & Scrum',
+                          'Stakeholder Sync',
+                          'SEO Ops',
+                          'WordPress',
+                          'GA4 & GSC',
+                        ].map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md border border-slate-400/20 bg-[#080B16]/80 px-2 py-1 text-[10px] font-mono text-[#F5F7FF]/90"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-400/15 flex items-center justify-between text-xs font-mono">
+                    <span className="text-[#94A3B8] truncate max-w-[180px]">{email}</span>
+                    <span className="inline-flex items-center gap-1 text-[#20D9E8]">
+                      <RotateCw className="w-3 h-3" /> Front
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
             </div>
 
             {/* Floating Project Status Card */}

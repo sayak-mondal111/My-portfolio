@@ -124,7 +124,7 @@ export function ProjectsSection({ customProjects = [] }) {
               ))}
 
               {/* Center Execution Hub */}
-              <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-[#20D9E8]/50 bg-gradient-to-br from-[#121A2B] to-[#080B16] flex flex-col items-center justify-center text-center shadow-[0_0_40px_rgba(114,92,255,0.35)]">
+              <div className="relative z-20 w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-[#20D9E8]/50 bg-gradient-to-br from-[#121A2B] to-[#080B16] flex flex-col items-center justify-center text-center shadow-[0_0_45px_rgba(114,92,255,0.4)]">
                 <Compass className="w-5 h-5 text-[#20D9E8] mb-1" />
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#F5F7FF] font-bold">
                   Execution
@@ -132,8 +132,8 @@ export function ProjectsSection({ customProjects = [] }) {
                 <span className="text-[9px] font-mono text-[#94A3B8]">Hub</span>
               </div>
 
-              {/* Project Nodes Moving Along the 3 Tilted Elliptical Atom Rings */}
-              <div className="absolute inset-0 z-20 pointer-events-none">
+              {/* Project Nodes Moving in True 3D Depth Along the 3 Tilted Atom Rings */}
+              <div className="absolute inset-0 pointer-events-none">
                 {filteredProjects.map((project, idx) => {
                   const ringDegs = [0, 60, -60];
                   const ringIndex = idx % 3;
@@ -156,14 +156,26 @@ export function ProjectsSection({ customProjects = [] }) {
                   const top = `${50 + ex * Math.sin(ringRad) + ey * Math.cos(ringRad)}%`;
                   const isSelected = spotlightProject?.id === project.id;
 
+                  // True 3D z-depth: sin(theta) in [-1, 1]
+                  const depth = Math.sin(theta); // -1 = behind hub, +1 = in front of hub
+                  const depthScale = isSelected ? 1.18 : 0.78 + (depth + 1) * 0.19;
+                  const depthOpacity = isSelected ? 1 : 0.52 + (depth + 1) * 0.24;
+                  const zIndex = isSelected ? 40 : depth >= 0 ? 30 : 10;
+
                   return (
                     <button
                       key={project.id}
                       type="button"
                       onMouseEnter={() => setSelectedId(project.id)}
                       onClick={() => setSelectedId(project.id)}
-                      style={{ left, top, transform: 'translate(-50%, -50%)' }}
-                      className="pointer-events-auto absolute group flex flex-col items-center focus:outline-none transition-transform duration-150 hover:scale-115"
+                      style={{
+                        left,
+                        top,
+                        zIndex,
+                        opacity: depthOpacity,
+                        transform: `translate(-50%, -50%) scale(${depthScale})`,
+                      }}
+                      className="pointer-events-auto absolute group flex flex-col items-center focus:outline-none transition-[opacity,filter] duration-150"
                     >
                       <div
                         className={`w-11 h-11 sm:w-13 sm:h-13 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-300 ${
